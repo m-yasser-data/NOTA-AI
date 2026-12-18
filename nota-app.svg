@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 -13 132 132" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <title>NOTA AI</title>
+ <defs><linearGradient id="sun" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#ffe45e"/><stop offset=".6" stop-color="#ffce32"/><stop offset="1" stop-color="#ffb522"/></linearGradient></defs>
+ <rect x="5" y="-13" width="132" height="132" rx="0" fill="#fff0c4"/>
+ <g stroke="#2b253f" stroke-width="3.5">
+<ellipse cx="65" cy="107" rx="26" ry="4" fill="#f0b352" opacity=".32" stroke="none"/>
+<g transform="rotate(13 69 60)">
+<path fill="url(#sun)" d="M56 80C55 66 40 64 40 47 40 8 99 8 99 47 99 66 83 68 83 80Z"/>
+<path d="M93 40q7 15-11 29l-3 10h-7c0-20 24-15 21-39" fill="#ffad2f" stroke="none"/>
+<path d="M49 45q1-12 13-16" stroke="#fffce3" stroke-width="5"/>
+<path d="M64 79C65 61 52 53 58 50c5-3 6 8 12 8s6-11 11-8c6 4-8 12-7 29" stroke-width="3.1"/>
+<path d="M62 92q7 17 16 0" fill="#8381ad"/>
+<path d="M56 79h27v9q0 7-7 7H63q-7 0-7-7Z" fill="#ccc4fa"/>
+<path d="m57 87 26-3m-22 9 18-3"/>
+<path d="m69 8 1-7m30 18 4-6m6 29 11-1M38 20l-7-7m-2 31-11-1m19 25-6 4m70-4 10 6" stroke-width="4.2"/>
+</g><path transform="translate(25 75) scale(1)" fill="#ffcf42" stroke-width="2.2" d="M0-10Q1.2-2.2 7.8 0 1 1.5 0 10-1.8 2-8 0-1.1-2 0-10Z"/><path transform="translate(117 34) scale(0.84)" fill="#fffdf1" stroke-width="1.9642857142857142" d="M0-10Q1.2-2.2 7.8 0 1 1.5 0 10-1.8 2-8 0-1.1-2 0-10Z"/><path transform="translate(97 95) scale(0.56)" fill="#ffcf4c" stroke-width="2.946428571428571" d="M0-10Q1.2-2.2 7.8 0 1 1.5 0 10-1.8 2-8 0-1.1-2 0-10Z"/></g></svg>

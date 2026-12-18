@@ -1,0 +1,10 @@
+#desk[data-mode=lab] .a-page{display:flex;flex-direction:column;gap:12px}
+#desk[data-mode=lab] .a-page>*{flex-shrink:0}
+.labBanner{display:flex;align-items:center;gap:15px;background:linear-gradient(120deg,#063d4d,#10232c);color:#ffe270;padding:19px;border-radius:19px}
+.labBanner strong{font-size:1.12rem}.labBanner small{display:block;color:#d6eaf0;margin-top:4px}
+.labField{display:grid;gap:6px;min-width:0;font-size:.94rem;color:var(--text)}
+.labField textarea{min-height:135px;line-height:1.8;resize:vertical}
+.labView{white-space:pre-wrap;word-break:break-word;max-height:33dvh;overflow:auto;unicode-bidi:plaintext;border:1px solid var(--line);border-radius:13px;background:var(--hover);font:inherit;font-size:.93rem;padding:14px;margin:0}
+.labTask,.labPick{display:flex;gap:10px;align-items:center;text-align:start;border-bottom:1px solid var(--line);padding:10px 5px;width:100%;min-height:44px}
+.labPick:hover{background:var(--hover)}.labTask input{flex:none;width:20px;height:20px;accent-color:var(--main)}
+#pickedLab{display:flex;gap:6px;flex-wrap:wrap}

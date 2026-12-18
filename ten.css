@@ -1,0 +1,30 @@
+#choices{width:min(410px,92vw);max-height:76dvh;padding:16px;border:1px solid var(--line);gap:12px}
+#choices header,.storeRow,.chRows button,.shopTop{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#choices header strong{font-size:1.1rem}
+#choices .chRows{display:grid;gap:5px;overflow:auto;overscroll-behavior:contain}
+.chRows button{text-align:start;border-radius:13px;min-height:47px;padding:10px 14px;line-height:1.7;overflow-wrap:anywhere}
+.chRows button:hover,.chRows button[aria-pressed=true],#desk #paper button[aria-pressed=true]{background:var(--selected);color:var(--main);font-weight:700}
+#choices::backdrop{background:#0008}
+#desk #paper{display:flex;max-width:100%;border:1px solid var(--line);border-radius:15px;padding:4px;gap:3px;background:var(--bg)}
+#desk #paper button{padding:8px 13px;border-radius:11px;min-height:41px}
+#desk #paper button:before{content:'';width:16px;height:18px;border-radius:4px;border:1px solid var(--muted)}
+#paper [data-bg=dots]:before{background:radial-gradient(var(--muted) 1px,transparent 1px) 0 0/5px 5px}
+#paper [data-bg=lines]:before{background:repeating-linear-gradient(transparent 0 4px,var(--muted) 4px 5px)}
+.storeRow{border-bottom:1px solid var(--line);padding:12px 0;gap:7px}
+.storeRow bdi,.storeRow .sProduct{flex:1;text-align:start;overflow-wrap:anywhere;justify-content:flex-start}
+.storeRow bdi{font-weight:650}
+.storeRow .secondary,#vFix a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:7px 11px;font-size:.9rem}
+.shopTop{justify-content:flex-start;background:var(--selected);border-radius:20px;padding:12px 15px;line-height:1.7}
+.shopTop strong{color:var(--main);font-size:1.4rem}
+#vFix,#amazonSetup{background:var(--chip);padding:12px;border-radius:14px;margin-block:12px;color:var(--text);font-size:.93rem}
+#vFix ol{padding-inline-start:20px}
+#vFix a,#vFix summary,#amazonSetup summary{color:var(--main);cursor:pointer}
+#amazonSetup small{display:block}
+#side button{caret-color:transparent;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#side .nav{isolation:isolate;line-height:1.75}
+#side .nav img{flex:none}
+body.drawer #side{transform:none;backface-visibility:hidden}
+body.drawer #veil{backdrop-filter:none;background:#06091b70}
+dialog:not([open]),[popover][hidden]{display:none!important}
+@media(max-width:440px){#desk #paper{width:100%}#desk #paper button{flex:1;padding-inline:3px;gap:5px}.shopTop img{width:62px;height:62px}.storeRow .secondary{padding-inline:8px}}
+
