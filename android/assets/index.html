@@ -16,9 +16,11 @@
 <link rel="stylesheet" href="./assistant.css">
 <link rel="stylesheet" href="./goals.css">
 <link rel="stylesheet" href="./desk.css">
+<link rel="stylesheet" href="./collections.css">
 <script src="./mobile.js" defer></script>
 <script src="./art.js" defer></script>
 <script src="./goals.js" defer></script>
+<script src="./collections.js" defer></script>
 <script src="./local.js" defer></script>
 <link rel="stylesheet" href="./work.css">
 <script src="./work.js" defer></script>
@@ -27,6 +29,7 @@
 <script src="./services.js" defer></script>
 <script src="./sync.js" defer></script>
 <script src="./desk.js" defer></script>
+<script src="./vent.js" defer></script>
 <script src="./safe.js" defer></script>
 <script src="./planner.js" defer></script>
 <script src="./connect.js" defer></script>
@@ -49,7 +52,7 @@
 <body>
 <div id="veil" hidden></div>
 <aside id="side" aria-label="القائمة الرئيسية">
-  <div class="brand"><img src="./nota.svg" width="44" height="44" alt="">NOTA<span class="d-ai">AI</span><button class="icon close-side" data-i="x" aria-label="إغلاق القائمة" data-action="drawerClose"></button></div>
+  <div class="brand"><img src="./nota.svg" width="44" height="44" alt=""><span class="brandName" dir="ltr">NOTA <span class="d-ai">AI</span></span><button class="icon close-side" data-i="x" aria-label="إغلاق القائمة" data-action="drawerClose"></button></div>
   <button class="primary new" data-action="new" title="ملاحظة جديدة"><span data-i="plus"></span><span id="newLabel">ملاحظة جديدة</span></button>
   <button class="nav shelf" data-action="desk" data-val="taskHub" aria-haspopup="dialog"><span data-i="tasks"></span>مهامي</button>
   <button class="nav shelf" data-action="desk" data-val="shop"><img src="./shop.webp" width="26" height="26" alt="">المشتريات</button>
@@ -88,7 +91,9 @@
   </div>
   <div id="filters" hidden><select id="searchKind" aria-label="نوع النتائج"><option value="">كل النتائج</option><option value="open">مهام مفتوحة</option><option value="favorite">المفضّلة</option><option value="goals">أهداف</option></select><select id="searchTag" aria-label="تصفية بالتصنيف"></select><select id="searchTime" aria-label="تاريخ التعديل"><option value="">كل التواريخ</option><option value="1">النهارده</option><option value="7">آخر أسبوع</option><option value="30">آخر ٣٠ يوم</option></select></div>
   <div id="goalSpace" hidden></div>
+  <div id="collectionSpace" hidden></div>
   <div id="board"></div>
+  <div id="sectionReturn" hidden><button type="button" class="secondary" data-action="page" data-val="all">رجوع لكل الملاحظات</button></div>
 </main>
 <button class="primary fab" aria-label="ملاحظة جديدة" data-action="new" data-i="plus"></button>
 <button id="runningClock" hidden data-action="clock" aria-label="فتح مؤقت التركيز"></button>

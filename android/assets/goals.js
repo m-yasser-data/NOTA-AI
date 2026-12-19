@@ -64,13 +64,11 @@ function renderGoalSpace(search){
  if(el.hidden){el.innerHTML='';return}
  const group=stages[page],active=db.notes.filter(n=>n.status==='active'&&isStage(n.goal));
  const has=active.some(n=>n.goal===page);
- const switcher=Object.entries(stages).map(([id,s])=>`<button data-action="page" data-val="${id}" aria-pressed="${page===id}">${icon(s.symbol,false,19)}<span>${s.label}</span><small>${arNum(active.filter(n=>n.goal===id).length)}</small></button>`).join('');
+ const switcher=Object.entries(stages).map(([id,s])=>`<button data-action="page" data-val="${id}" aria-pressed="${page===id}">${icon(s.symbol,false,19)}<span>${s.label}</span><small dir="ltr">${active.filter(n=>n.goal===id).length}</small></button>`).join('');
  el.innerHTML=`<div class="g-tabs" role="group" aria-label="مراحل الأهداف">${switcher}</div>`;
  if(search)return;
- if(!has)el.innerHTML+=`<div class="g-welcome" style="--g:var(--${group.color})"><div>
-  <h2>${group.title}</h2><p>${group.empty}</p>
-  <button class="primary" data-action="newGoal">${icon('plus',false,20)}${page==='achieved'?'سجّل إنجاز':'اكتب هدف'}</button>
-  </div>${hill()}</div>`;
+ el.innerHTML+=collections.goalHero(page,active.filter(n=>n.goal===page));
+ if(!has)el.innerHTML+='<p class="d-muted goalEmpty">'+esc(group.empty)+'</p>';
  if(page!=='achieved')el.innerHTML+=`<div class="g-tip">
    <span class="g-icon">${icon('spark',false,24)}</span>
    <div><h3>${page==='consider'?'فكّر مع مساعد NOTA':'خطّط مع مساعد NOTA'}</h3>

@@ -18,8 +18,8 @@ const desk=(()=>{
  const noteButton=(n,fn,hint)=>tile(fn,titleOf(n).slice(0,92),hint||when(n.updated),n.goal?'flag':'note',n.color==='blank'?'sky':n.color);
  function frame(mode,content,back='tools',title=''){
   screen=mode;pane.dataset.mode=mode;
-  pane.innerHTML=`<div class="a-head"><span class="a-mark">${icon(icons[mode]||'spark')}</span><h2 id="deskTitle">${esc(title||names[mode])}</h2>${back?button(back,'رجوع','','a-link'):''}<button class="icon" aria-label="إغلاق" data-d="close">${icon('x')}</button></div>
-    <div class="a-page">${content}<p class="danger" role="alert" hidden id="dErr"></p></div>`;
+  pane.innerHTML=`<div class="a-head"><span class="a-mark">${icon(icons[mode]||'spark')}</span><h2 id="deskTitle">${esc(title||names[mode])}</h2><button class="icon" aria-label="إغلاق" data-d="close">${icon('x')}</button></div>
+    <div class="a-page">${content}<p class="danger" role="alert" hidden id="dErr"></p></div><div class="a-backbar">${button(back||'close','رجوع','','secondary')}</div>`;
   if(!pane.open)pane.showModal();
   pane.querySelector('[data-d=close]').focus({preventScroll:true});pane.querySelector('.a-page').scrollTop=0;
   for(const name of [...events.keys()])if(/^f\d+$/.test(name)&&!pane.querySelector('[data-d="'+name+'"]'))events.delete(name)
@@ -127,30 +127,6 @@ const desk=(()=>{
    tip(late?'ابدأ بأقرب مهمة فات ميعادها وحدّد لها وقت جديد.':pending.length?'جرّب تخصّص ١٥ دقيقة لأول مهمة مفتوحة.':'فكّر في خطوة صغيرة لهدف جديد.','rise')+button('day','خطّط لي يومي','rise','primary a-wide'))
  }
  on('week',()=>report());
- function vent(){
-  frame('vent',tip('الردود أسئلة محلية حسب كلماتك. مفيش حفظ أو إرسال، وقفل النافذة بيمسح الجلسة.')+
-    `<div id="messages" aria-live="polite"><p>خد وقتك. إيه اللي واخد مساحة من تفكيرك؟</p></div>
-    ${row(...['محتاج أفضفض','نفسي أهدى','محتار في قرار'].map(t=>button(()=>reply(t),t,'','d-chip')))}
-    <form id="thoughtForm"><textarea class="field" dir="auto" id="thought" aria-label="فضفض براحتك" autocomplete="off" spellcheck="false" rows="3" required maxlength="4000" placeholder="اكتب اللي في بالك…"></textarea>
-    ${row(button('close','امسح واقفل','trash','a-link'),'<button class="primary">كمّل</button>')}</form>`,'');
-  const counts=new Map();
-  function reply(raw){
-   const text=raw.trim();if(!text)return;
-   const categories=[
-    [/محتار|اختار|قرار|اختيار|متردد/,['إيه أهم حاجة بالنسبالك في الاختيار ده؟','لو جرّبت اختيار واحد ليوم بس، هتجرّب إيه؟','إيه المعلومة اللي لو عرفتها هتسهّل القرار؟']],
-    [/مش لاحق|شغل|مذاكر|متراكم|واجب|ضغط/,['لما الحاجات تتزاحم، البداية بتبقى أصعب. إيه اللي ينفع يتأجّل؟','لو قدامك عشر دقايق، إيه أصغر خطوة تخفّف الحمل؟','مين ممكن يشاركك في جزء من ده؟']],
-    [/قلق|مخنوق|خايف|اهدي|توتر|متوتر/,['خد لحظة وسمّي ٣ حاجات شايفها حواليك. إيه أكتر فكرة بتقلقك دلوقتي؟','إيه الجزء اللي تقدر تتحكم فيه ولو بنسبة صغيرة؟','تحب تاخد دقيقة هدوء ولا تكمّل كلام؟']],
-    [/زعل|زعلان|مضايق|حزين|وحيد|لوحدي|وحشني/,['واضح إن الموضوع تقيل عليك. إيه اللي كنت محتاج تسمعه وقتها؟','مين الشخص اللي بترتاح لما تتكلم معاه؟','إيه اللي محتاجه لنفسك دلوقتي؟']],
-    [/فرح|مبسوط|سعيد|نجحت/,['إيه أكتر تفصيلة حابب تفتكرها من اللحظة دي؟','إيه اللي تحب تكرّره تاني؟']],
-    [/.*/,['احكي براحتك، إيه اللي حصل؟','إيه أكتر جزء لسه شاغل بالك؟','كنت تتمنى إيه يحصل بشكل مختلف؟','إيه حاجة صغيرة محتاجها دلوقتي؟','تحب تبدأ منين؟']]
-   ];
-   const k=categories.findIndex(([re])=>re.test(normalized(text))),list=categories[k][1],idx=counts.get(k)||0;counts.set(k,idx+1);
-   at('messages').insertAdjacentHTML('beforeend',`<p class="mine" dir="auto">${esc(text)}</p><p>${esc(list[idx%list.length])}</p>`);
-   at('thought').value='';at('thought').focus();const area=pane.querySelector('.a-page');area.scrollTop=area.scrollHeight
-  }
-  at('thoughtForm').onsubmit=e=>{e.preventDefault();reply(at('thought').value)}
- }
- on('vent',vent);
  function analyze(){
   if(!edit||!meaningful(edit))return frame('local','<p>اكتب نص في ملاحظتك الأول.</p>','');
   const info=engine.analyze(edit.body||plain(edit)),cat=db.tags.find(t=>t.name===info.category);

@@ -48,9 +48,8 @@ const notaAssistant=(()=>{
  function view(title,markup,back=''){
   cancel();
   dialog.innerHTML=`<div class="a-head"><span class="a-mark">${icon('spark',false,22)}</span><h2 id="assistTitle">${esc(title)}</h2>
-   ${back?'<button class="a-link" data-a="'+back+'">رجوع</button>':''}
    <button class="icon" aria-label="إغلاق" data-a="close">${icon('x')}</button></div>
-   <div class="a-page">${markup}<p role="alert" class="a-error" id="aError" hidden></p></div>`;
+   <div class="a-page">${markup}<p role="alert" class="a-error" id="aError" hidden></p></div><div class="a-backbar"><button type="button" class="secondary" data-a="${back||'close'}">رجوع</button></div>`;
   if(!dialog.open)dialog.showModal();
   dialog.querySelector('.a-page').scrollTop=0;
   dialog.querySelector('[data-a=close]').focus({preventScroll:true})

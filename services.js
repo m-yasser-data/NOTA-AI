@@ -34,8 +34,8 @@ const notaServices=(()=>{
  function frame(title,content,back=false){
   screen++;
   dlg.innerHTML=`<div class="a-head"><span class="svc-logo">${logo}</span><h2 id="svcTitle">${title}</h2>
-    ${back?'<button class="a-link" data-s="home">رجوع</button>':''}<button class="icon" data-s="close" aria-label="إغلاق">${icon('x')}</button></div>
-    <div class="a-page">${content}<p id="svError" class="a-error" role="alert" hidden></p></div>`;
+    <button class="icon" data-s="close" aria-label="إغلاق">${icon('x')}</button></div>
+    <div class="a-page">${content}<p id="svError" class="a-error" role="alert" hidden></p></div><div class="a-backbar"><button type="button" class="secondary" data-s="${back?'home':'close'}">رجوع</button></div>`;
   if(!dlg.open)dlg.showModal();
   dlg.querySelector('[data-s=close]').focus({preventScroll:true});dlg.querySelector('.a-page').scrollTop=0
  }

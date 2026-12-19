@@ -8,3 +8,11 @@
 .labTask,.labPick{display:flex;gap:10px;align-items:center;text-align:start;border-bottom:1px solid var(--line);padding:10px 5px;width:100%;min-height:44px}
 .labPick:hover{background:var(--hover)}.labTask input{flex:none;width:20px;height:20px;accent-color:var(--main)}
 #pickedLab{display:flex;gap:6px;flex-wrap:wrap}
+.mcpModes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;direction:rtl}
+.mcpModes label{position:relative;display:grid;place-items:center;min-height:48px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:.83rem;text-align:center;padding:6px}
+.mcpModes label:has(input:checked){border-color:var(--main);background:var(--selected);color:var(--main);font-weight:700}
+.mcpModes input{position:absolute;opacity:0;width:100%;height:100%;inset:0;cursor:pointer}
+.mcpModes label:focus-within{outline:2px solid var(--main)}
+.mcpReady{display:flex;align-items:center;gap:12px;border-radius:16px;padding:16px;background:var(--mint);color:var(--ink)}
+.mcpReady strong,.mcpReady small{display:block}.mcpReady small{font-family:Arial,sans-serif;color:var(--muted);margin-top:4px}
+.mcpReady b{margin-inline-start:auto;font-size:1.6rem}

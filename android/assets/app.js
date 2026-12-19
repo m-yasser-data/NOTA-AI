@@ -112,13 +112,13 @@ function card(n){
  <div class="preview">${query.value.trim()&&engine.score(n,query.value)<200?'<small class="d-near">كلمات قريبة</small>':''}${n.files?.length?'<small class="d-near">مرفقات · '+arNum(n.files.length)+'</small>':''}${body.trim()?'<p dir="auto" class="excerpt" '+(lines.length?'style="-webkit-line-clamp:2"':'')+'>'+esc(body)+'</p>':''}${preview}</div>
  <div class="cardBase"><div class="cardFoot">${goal?stageBadge(n):""}${category?'<span class="pill">'+dot(category.c)+'<span class="cut">'+esc(category.name)+'</span></span>':''}
  <time data-ts="${n.updated}" title="${new Date(n.updated).toLocaleString('ar-EG')}">${when(n.updated)}</time></div>
- ${doodle(n.art)}</div></article>`;
+ ${doodle(n.art)}</div>${collections.cardDetail(n)}</article>`;
 }
 function render(){
  nav();window.refreshTaskAlerts?.();
  const q=normalized(query.value.trim()).split(/\s+/).filter(Boolean);
  $('[data-action=clear]').hidden=!query.value;$('#voiceHome').hidden=!!query.value;
- renderGoalSpace(q.length>0);
+ renderGoalSpace(q.length>0);collections.render(q.length>0);board.dataset.space=page;
  const scores=new Map(),f=$('#filters'),kind=$('#searchKind'),period=$('#searchTime'),st=$('#searchTag'),oldTag=st.value;
  f.hidden=!q.length;
  st.innerHTML='<option value="">كل التصنيفات</option>'+db.tags.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join('');
@@ -148,17 +148,18 @@ function render(){
    trash:['السلة فاضية','الملاحظات اللي هتحذفها هتلاقيها هنا.'],
    archive:['الأرشيف فاضي','استخدم الأرشيف عشان تخبّي الملاحظات اللي خلّصتها.']
   })[page]||['ابدأ أول ملاحظة','اكتب فكرة أو اعمل قائمة مهام.'];
-  board.innerHTML=`<div class="empty"><div class="pic">${icon(q.length?'search':'note',false,42)}</div><h2>${title}</h2><p>${hint}</p>${q.length?'<button class="secondary" data-action="clear">مسح البحث</button>':!['trash','archive','favorite'].includes(page)?'<button class="primary" data-action="new">ملاحظة جديدة</button>':''}</div>`;return;
+  board.innerHTML=`<div class="empty"><div class="pic">${icon(q.length?'search':page==='archive'?'archive':page==='favorite'?'heart':'note',false,42)}</div><h2>${title}</h2><p>${hint}</p>${q.length?'<button class="secondary" data-action="clear">مسح البحث</button>':!['trash','archive','favorite'].includes(page)?'<button class="primary" data-action="new">ملاحظة جديدة</button>':''}</div>`;return;
  }
  if(['kanban','table'].includes(prefs.view)&&page!=='trash'&&page!=='archive'){
   workspace.show(notes);return
  }
  const group=(title,i,arr)=>arr.length?`<section><div class="sectionHeading">${icon(i,false,20)}<h2>${title}</h2><span class="rule"></span>${page==='trash'&&!q.length?'<button class="danger" data-action="emptyTrash">تفريغ السلة</button>':''}</div><div class="cards ${prefs.view==='list'?'rows':''}">${arr.map(card).join('')}</div></section>`:'';
+ if(page==='archive'&&!q.length&&prefs.sort==='recent'){board.innerHTML=collections.monthGroups(notes).map(g=>group(g.label,'archive',g.notes)).join('');return}
  if(q.length||page==='archive'||page==='trash'){
   board.innerHTML=group(q.length?'نتائج البحث ('+arNum(notes.length)+')':layouts[page],q.length?'search':page,notes);return;
  }
  const pins=notes.filter(n=>n.pin);
- board.innerHTML=group('المثبّتة','pin',pins)+group(pins.length?'ملاحظات أخرى':(isStage(page)?'أهداف المرحلة':prefs.sort==='recent'?'آخر الملاحظات':'الملاحظات'),'note',notes.filter(n=>!n.pin));
+ board.innerHTML=group('المثبّتة','pin',pins)+group(pins.length?'ملاحظات أخرى':(isStage(page)?(page==='consider'?'أفكاري':page==='plan'?'أهداف وخطوات':'إنجازاتي'):page==='favorite'?'ملاحظاتي المفضلة':prefs.sort==='recent'?'آخر الملاحظات':'الملاحظات'),'note',notes.filter(n=>!n.pin));
 }
 function drawer(show=false){
  $('#veil').hidden=!show;document.body.classList.toggle('drawer',show);
@@ -271,7 +272,7 @@ function settings(){
  ${db.notes.some(n=>n.sample&&n.status!=="trash")?row('clearExamples','trash','نقل الأمثلة للسلة','',false,'danger'):''}
  <hr><p>نسخة أندرويد التجريبية · الحفظ على الجهاز. صدّر نسخة قبل إزالة التطبيق.</p>
  ${row('desk','lock','الخصوصية والصلاحيات','privacy')}${row('lab','plug','خيارات المطورين')}
- <p class="small">NOTA AI · إصدار ١٣ · مجانية من غير إعلانات</p>`);
+ <p class="small">NOTA AI · إصدار ١٤ · مجانية من غير إعلانات</p><div class="a-backbar"><button class="secondary" data-action="closePanel">رجوع</button></div>`);
 }
 function download(name,data,mime){mobile.download(name,data,mime)}
 function backupData(){return {app:'NOTA',version:db.version,tags:db.tags,notes:db.notes.map(({files,links,...n})=>n)}}

@@ -97,12 +97,12 @@
     }),'موافق على الإرسال'),()=>compose(true,input,chosen))
   }
  }
- function result(title,text,refs=[],tasks=engine.extract(text)){
+ function result(title,text,refs=[],tasks=engine.extract(text),back='lab'){
   const unique=[...new Map(tasks.map(s=>[normalized(s),s])).values()].slice(0,80);
   page('مراجعة النتيجة',tip('راجع النص قبل الحفظ. أي تعليمات في الرد بتتعرض كنص فقط. الحفظ بيعمل ملاحظة عادية جديدة.')+
    area('النص','labResult',text)+
    (unique.length?'<h3>مهام مقترحة · اختار اللي يناسبك</h3>'+unique.map((s,i)=>`<label class="labTask"><input type="checkbox" value="${i}">${esc(s)}</label>`).join(''):'')+
-   row(primary(saveResult,'حفظ كملاحظة'),agent?button(()=>compose(true,val('labResult')),'راجع مع وكيلي','spark'):'',button(()=>setup(val('labResult')),'استخدم مع MCP','plug')));
+   row(primary(saveResult,'حفظ كملاحظة'),agent?button(()=>compose(true,val('labResult')),'راجع مع وكيلي','spark'):'',button(()=>setup(val('labResult')),'استخدم مع MCP','plug')),back);
   function saveResult(){
    const n=fresh();n.title=title;n.body=val('labResult');n.refs=refs;
    const known=new Set(db.notes.filter(x=>x.status==='active').flatMap(x=>x.tasks.filter(t=>!t.done).map(t=>normalized(t.text))));
@@ -120,30 +120,43 @@
   if(!resume){stop();ctrl=new AbortController()}
   const current=ctrl,timeout=setTimeout(()=>current.abort(),45000);
   page('جارٍ الاتصال',tip('الإلغاء بيوقف انتظار الرد. لو الطلب وصل للخادم ممكن يكمل تنفيذه.')+button('lab','إلغاء'),'');
-  fn(current.signal).catch(()=>{
+  fn(current.signal).catch(e=>{
    if(ctrl!==current||!visible())return;
-   page('تعذّر الإكمال',tip(current.signal.aborted?'انتهت المهلة. راجع الخدمة قبل إعادة المحاولة.':'راجع العنوان والصلاحيات ودعم CORS وصيغة الرد. اتأكد إن النص خالي من المفاتيح وراجع الخدمة قبل إعادة المحاولة.')+button('lab','رجوع للخيارات'),'')
+   const message=current.signal.aborted?'انتهت المهلة. راجع الخدمة قبل إعادة المحاولة.':/^[؀-ۿ]/.test(e?.message||'')?e.message:'راجع العنوان والصلاحيات ودعم CORS وصيغة الرد.';
+   stop();page('تعذّر الإكمال',tip(message)+tip('لم يُعَد تنفيذ أي طلب تلقائيًا. لو كنت وافقت على تنفيذ أداة، راجع حالة العملية عند الخادم قبل تكرارها.'),'lab')
   }).finally(()=>clearTimeout(timeout))
  }
  function setup(seed=''){
-  stop();
-  page('ربط خادم MCP',field('عنوان الخادم · Streamable HTTP','mcpUrl','dir="ltr" placeholder="https://example.org/mcp"')+secret()+
-   tip('١. اختار خادم موثوق بيدعم HTTPS وCORS. ٢. اكتب رمز مخصص له لو محتاج. ٣. راجع العنوان قبل اكتشاف الأدوات. مفيش ملاحظات بتتبعت في الاكتشاف.')+
+  stop();desk.dispose(stop);
+  page('ربط خادم MCP',`<div class="labBanner">${icon('plug')}<div><strong>MCP</strong><small>Streamable HTTP · اتصال عند الطلب</small></div></div>`+
+   field('عنوان الخادم · Streamable HTTP','mcpUrl','dir="ltr" placeholder="https://example.org/mcp"')+secret()+
+   '<label class="labField">إصدار البروتوكول</label><div class="mcpModes" role="radiogroup" aria-label="إصدار البروتوكول">'+
+   [['auto','تلقائي'],['modern','2026-07-28'],['legacy','إصدارات 2025']].map(([v,label])=>`<label><input type="radio" name="mcpMode" value="${v}" ${v==='auto'?'checked':''}><span>${label}</span></label>`).join('')+'</div>'+
+   tip('١. اختار خادم موثوق يدعم HTTPS وCORS. ٢. ضيف رمز وصول مخصص لو الخادم يحتاجه. ٣. راجع العنوان واختبر الاتصال. مش هنبعت ملاحظات في الاختبار.')+
+   '<details class="a-guide"><summary>متطلبات الخادم والخصوصية</summary><p>اختار Streamable HTTP وليس stdio أو SSE القديم. خادمك لازم يسمح بمصدر NOTA في CORS وبالرؤوس اللازمة، ويعرض Mcp-Session-Id للمتصفح في الإصدارات القديمة لو بيستخدم جلسات. تسجيل الدخول OAuth التلقائي غير مدعوم حاليًا؛ استخدم رمزًا صادرًا رسميًا للخادم لو يقبله. ما تستخدمش مفتاح مساعد AI أو وكيلك الشخصي.</p><p>الرمز والجلسة مؤقتين. الخادم الخارجي له سياساته. اقرأ <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http" target="_blank" rel="noopener noreferrer">مواصفات MCP الرسمية</a>.</p></details>'+
    primary(()=>{
-    const key=val('labKey');let url;
+    const key=val('labKey'),mode=pane.querySelector('[name=mcpMode]:checked')?.value||'auto';let url;
     try{url=relay.endpoint(val('mcpUrl'),key)}catch{return error('اكتب عنوان HTTPS خارجي بدون معاملات أو بيانات دخول.')}
     if(notaAssistant.containsSecret(url+key)||agent?.key&&(key.includes(agent.key)||url.includes(agent.key)))return error('ممنوع استخدام مفتاح المساعد أو الوكيل مع MCP.');
-    page('تأكيد الخادم',preview(url)+tip(key?'الرمز هيتبعت للخادم ده بس.':'الاتصال من غير رمز.')+primary(()=>busy(async signal=>{
-     const conn=relay.connect(url,key,signal),tools=await conn.list();
-     if(signal.aborted)return;log('اكتشاف أدوات MCP');
-     page('أدوات MCP',preview(url)+tip('الأسماء والأوصاف جاية من الخادم. اختار أداة لمراجعة بياناتها.')+
-      (tools.map(t=>tile(()=>form(conn,t,url,seed),t.name,String(t.description||'').slice(0,175),'plug','sky')).join('')||'<p>الخادم مرجّعش أدوات.</p>'))
-    }),'اتصال واكتشاف الأدوات'),()=>setup(seed))
+    page('تأكيد الخادم',preview(url)+tip(key?'الرمز هيتبعت للخادم ده بس.':'الاتصال من غير رمز.')+tip('اختبار الاتصال بيستكشف الأدوات فقط ولن ينفذ أي أداة أو يرسل ملاحظات.')+
+     primary(()=>busy(async signal=>{
+      const conn=relay.connect(url,key,signal,mode),tools=await conn.list();
+      if(signal.aborted)return;log('اكتشاف أدوات MCP');
+      function showTools(){
+       if(signal.aborted)return setup(seed);
+       page('أدوات MCP',`<div class="mcpReady" role="status">${icon('check')}<div><strong>نجح اختبار الاتصال</strong><small dir="ltr">${esc(conn.protocol)}</small></div><b>${arNum(tools.length)}</b></div>`+
+        preview(url)+tip('الأسماء والأوصاف مقدمة من الخادم؛ لا تعتبرها ضمانًا لأمان الأداة. كل تنفيذ يحتاج تأكيدًا منفصلًا.')+
+        (conn.rejected?tip('تم استبعاد '+arNum(conn.rejected)+' أداة بسبب تعريف رأس HTTP غير صالح.'):'')+
+        (tools.map(t=>tile(()=>form(conn,t,url,seed,showTools),t.name,String(t.description||'').slice(0,175),'plug','sky')).join('')||'<p>الخادم مرجّعش أدوات متاحة.</p>')+
+        row(button(()=>setup(seed),'قطع الاتصال المحلي','lock'),button(()=>setup(seed),'ربط خادم آخر','plug')),()=>setup(seed))
+      }
+      showTools()
+     }),'اختبار الاتصال واكتشاف الأدوات'),()=>setup(seed))
    },'مراجعة العنوان'))
  }
- function form(conn,tool,url,seed,prior){
+ function form(conn,tool,url,seed,back,prior){
   const schema=tool.inputSchema,props=Object.entries(schema.properties||{}),first=props.find(([,s])=>s?.type==='string')?.[0];
-  const init=Object.fromEntries(props.filter(([k])=>schema.required?.includes?.(k)||k===first&&seed).map(([k,s])=>[k,k===first?seed:s?.type==='boolean'?false:s?.type==='array'?[]:s?.type==='object'?{}:null]));
+  const init=Object.fromEntries(props.filter(([k])=>schema.required?.includes?.(k)||k===first&&seed).map(([k,s])=>[k,k===first?seed:s?.type==='string'?'':s?.type==='boolean'?false:s?.type==='array'?[]:s?.type==='object'?{}:s?.type==='integer'||s?.type==='number'?0:null]));
   page('مدخلات الأداة',preview(tool.name)+'<details><summary>صيغة المدخلات المطلوبة</summary>'+preview(JSON.stringify(schema,null,2))+'</details>'+
    area('المدخلات بصيغة JSON','labArgs',prior||JSON.stringify(init,null,2))+primary(()=>{
     let args;try{args=JSON.parse(val('labArgs'));if(!relay.obj(args))throw Error()}catch{return error('اكتب كائن JSON صحيح.')}
@@ -151,11 +164,15 @@
     const text=JSON.stringify(args,null,2);
     try{conn.check(text)}catch{return error('امسح أي مفتاح أو رمز من النص.')}
     if(agent?.key&&text.includes(agent.key))return error('احذف مفتاح الوكيل.');
-    page('تأكيد تنفيذ واحد',preview(url+'\n'+tool.name)+preview(text)+tip('الأداة ممكن تعدّل أو تحذف بيانات خارج نوتة أو تستهلك رصيد. راجع كل القيم قبل التنفيذ.')+
+    let headers;
+    try{headers=conn.preview(tool.name,args)}catch{return error('راجع أنواع المدخلات والقيم المطلوبة وحدودها.')}
+    page('تأكيد تنفيذ واحد',preview(url+'\n'+tool.name)+preview(text)+
+     (Object.keys(headers).length?tip('بعض القيم هتتكرر في رؤوس HTTP بحسب مواصفات الأداة: '+Object.keys(headers).join('، ')+'. ممكن تظهر في سجلات الخادم.'): '')+
+     tip('الأداة ممكن تعدّل أو تحذف بيانات خارج نوتة أو تستهلك رصيد. راجع كل القيم قبل التنفيذ.')+
      primary(()=>busy(async signal=>{
        const answer=await conn.call(tool.name,args);
-       if(!signal.aborted){log('تنفيذ أداة MCP');result('نتيجة '+tool.name,answer)}
-     },true),'موافق على التنفيذ مرة واحدة'),()=>form(conn,tool,url,seed,text))
-   },'معاينة الطلب'))
+       if(!signal.aborted){log('تنفيذ أداة MCP');result('نتيجة '+tool.name,answer,[],engine.extract(answer),back)}
+     },true),'موافق على التنفيذ مرة واحدة'),()=>form(conn,tool,url,seed,back,text))
+   },'معاينة الطلب'),back)
  }
 })();
