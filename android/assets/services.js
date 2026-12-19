@@ -2,6 +2,7 @@
 // Google authorizes tools within NOTA. Site access stays private and is managed by the host.
 const notaServices=(()=>{
  const defaultClient='';
+ const nativeApp=location.origin==='https://appassets.androidplatform.net';
  let syncRequested=false;
  const dlg=$('#services'),find=id=>dlg.querySelector('#'+id);
  const logo=`<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="#4285f4" d="M22.6 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.94c-.26 1.37-1.04 2.54-2.21 3.32v2.76h3.57c2.09-1.92 3.3-4.74 3.3-8.09Z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.3-2.66l-3.57-2.76A6.65 6.65 0 0 1 12 18.64c-2.86 0-5.28-1.93-6.15-4.53H2.17v2.85A11 11 0 0 0 12 23Z"/><path fill="#fbbc05" d="M5.85 14.11a6.6 6.6 0 0 1 0-4.22V7.04H2.17a11 11 0 0 0 0 9.92Z"/><path fill="#ea4335" d="M12 5.36c1.62 0 3.07.56 4.22 1.65l3.16-3.17A10.6 10.6 0 0 0 12 1a11 11 0 0 0-9.83 6.04l3.68 2.85A6.56 6.56 0 0 1 12 5.36Z"/></svg>`;
@@ -16,8 +17,9 @@ const notaServices=(()=>{
  const clientPattern=/^\d{5,}-[a-z0-9_-]+\.apps\.googleusercontent\.com$/i;
  const storeKey='nota.google.webClient';
  function deviceClient(){try{return apiId||localStorage.getItem(storeKey)||''}catch{return apiId}}
- function getClient(){return deviceClient()||defaultClient}
+ function getClient(){return nativeApp?'':deviceClient()||defaultClient}
  function forgetClient(){
+  if(linked())return err('افصل الحساب وألغِ الصلاحيات الأول.');
   auth=null;apiId='';
   try{localStorage.removeItem(storeKey)}catch{return err('راجع إعدادات تخزين الموقع في المتصفح.')}
   home()
@@ -40,7 +42,7 @@ const notaServices=(()=>{
  function open(action,n){
   closePopup();hide(snack);drawer();focusNote=n||null;form=null;returnMode='';
   syncRequested=action==='cloud';
-  if(syncRequested)return connect();
+  if(syncRequested)return nativeApp?connect():syncScreen();
   if(action==='clock')return timerScreen();
   if(action==='schedule')return schedule();
   home()
@@ -51,20 +53,22 @@ const notaServices=(()=>{
  function home(){
   syncRequested=false;returnMode='';
   frame('خدمات Google',`<div class="sv-account">
-   ${linked()?`<bdi>${esc(auth.email)}</bdi><div class="a-row"><button class="a-link" data-s="connect">إدارة الصلاحيات</button><button class="a-link danger" data-s="logout">فصل الحساب</button></div>`:
-   `<p>تقدر تفتح المواعيد في المتصفح. المزامنة المباشرة مش مفعّلة في نسخة أندرويد دي.</p>
-    <button class="sv-signin" data-s="connect">${logo}${getClient()?'تسجيل الدخول باستخدام Google':'تفاصيل الربط'}</button>`}
+   ${linked()?`<bdi>${esc(auth.email)}</bdi><div class="a-row"><button class="a-link" data-s="connect">إدارة الصلاحيات</button><button class="a-link danger" data-s="logout">فصل وإلغاء الوصول</button></div>`:
+   `<p>${nativeApp?'المواعيد والنسخ اليدوية متاحة. الربط المباشر غير مفعّل في تطبيق Android.':'اربط حساب Google لإضافة مواعيد وحفظ نسخة احتياطية باختيارك.'}</p>
+    <button class="sv-signin" data-s="connect">${logo}${nativeApp?'تفاصيل الربط':getClient()?'تسجيل الدخول باستخدام Google':'إعداد ربط Google'}</button>`}
    <p class="a-hint">الربط اختياري داخل التطبيق. مفيش نقل تلقائي لمحتوى الملاحظات.</p>
-   ${linked()?'<p class="a-hint">إنهاء الجلسة بيمسح التصريح من NOTA. تقدر تلغي الوصول من <a rel="noreferrer noopener" href="https://myaccount.google.com/connections" target="_blank">حساب Google</a>.</p>':''}</div>
-   ${editor.open?'':entry('sync','cloud','مزامنة Google Drive','دمج الملاحظات بين الأجهزة عند الطلب')}
+   ${linked()?'<p class="a-hint">الصلاحيات الحالية: '+Object.keys(scopes).filter(allowed).map(k=>esc(scopeText[k])).join(' · ')+'</p>':''}
+   <p class="a-hint"><a rel="noreferrer noopener" href="https://myaccount.google.com/connections" target="_blank">راجع أو ألغِ أذونات NOTA من حساب Google</a> في أي وقت، حتى بعد انتهاء الجلسة.</p></div>
+   ${editor.open||nativeApp?'':entry('sync','cloud','مزامنة Google Drive','دمج الملاحظات بين الأجهزة عند الطلب')}
    ${entry('calendar','calendar','تقويم Google','ميعاد وتذكير، أو ملف تقويم من غير ربط')}
    ${entry('timer','clock','الساعة والتركيز','مؤقّت داخل NOTA وفتح المنبّه لو مدعوم')}
    ${entry('drive','drive','Google Drive','نسخة احتياطية واسترجاع')}
-   <button class="a-link a-wide" data-s="config">إعدادات الربط للمطوّر</button>`)
+   ${nativeApp?'':'<button class="a-link a-wide" data-s="config">إعدادات الربط للمطوّر</button>'}`)
  }
  function configure(){
+  if(nativeApp)return connect();
   const origin=location.origin;
-  frame('تفاصيل الربط',`<p class="a-lead">${getClient()?'معرّف الويب موجود بالفعل.':'أدخل معرّف تطبيق ويب علشان تفعّل الربط المباشر.'} لو بتدير مشروع Google، تأكد إن عنوان NOTA متسجّل ضمن <bdi>Authorized JavaScript origins</bdi> في مشروعك.</p>
+  frame('إعداد ربط Google',`<p class="a-lead">${getClient()?'معرّف الويب موجود بالفعل.':'أدخل معرّف تطبيق ويب علشان تفعّل الربط المباشر.'} لو بتدير مشروع Google، تأكد إن عنوان NOTA متسجّل ضمن <bdi>Authorized JavaScript origins</bdi> في مشروعك.</p>
    <div class="sv-origin"><code dir="ltr">${esc(origin)}</code><button class="icon" data-s="origin" aria-label="نسخ عنوان الموقع">${icon('copy')}</button></div>
    <form id="svConfig"><label class="a-field">معرّف العميل العام <bdi dir="ltr">Web Client ID</bdi>
    <input id="svId" class="field" dir="ltr" required autocomplete="off" spellcheck="false" maxlength="200" placeholder="…apps.googleusercontent.com" value="${esc(getClient())}"></label>
@@ -74,7 +78,7 @@ const notaServices=(()=>{
    <ol class="a-steps">
    <li>افتح <a href="https://console.cloud.google.com/auth/clients" rel="noreferrer noopener" target="_blank">Google Cloud</a> واختار مشروعك.</li>
    <li>فعّل الخدمات اللي هتستخدمها من <a href="https://console.cloud.google.com/apis/library" target="_blank" rel="noreferrer noopener">مكتبة Google</a>، زي Calendar API وDrive API.</li>
-   <li>في Google Auth Platform اضبط بيانات التطبيق والصلاحيات. لو المشروع في وضع التجربة، ضيف حسابك لمستخدمي الاختبار.</li>
+   <li>في Google Auth Platform اضبط بيانات التطبيق والصلاحيات. لو المشروع في وضع التجربة، ضيف حسابك لمستخدمي الاختبار. للنشر العام، سجّل صفحة الخصوصية العامة على نطاق تملكه وتحقق من النطاق، وقدم التطبيق للمراجعة إذا طلبت Google ذلك.</li>
    <li>من «العملاء» اختار «إنشاء عميل» ثم «تطبيق ويب» (Web application). سمّيه NOTA، أو اختار عميل ويب موجود.</li>
    <li>في «مصادر JavaScript المصرّح بها» (Authorized JavaScript origins) اختار «إضافة معرّف URI» والصق عنوان الموقع اللي فوق من غير شرطة في الآخر.</li>
    <li>سيب عناوين إعادة التوجيه فاضية لو بتنشئ عميل جديد. NOTA بيفتح تسجيل الدخول في نافذة منبثقة. اضغط «إنشاء» أو «حفظ».</li>
@@ -85,17 +89,99 @@ const notaServices=(()=>{
   find('svConfig').onsubmit=e=>{
    e.preventDefault();const id=find('svId').value.trim();
    if(!clientPattern.test(id))return err('استخدم معرّف تطبيق الويب اللي بينتهي بـ .apps.googleusercontent.com');
+   if(id!==getClient()&&linked())return err('افصل الحساب وألغِ الوصول قبل تغيير معرّف العميل.');
    if(id!==getClient())auth=null;
    apiId=id===defaultClient?'':id;
    try{if(apiId)localStorage.setItem(storeKey,id);else localStorage.removeItem(storeKey)}catch{apiId=id}
    connect()
   }
  }
+ function loadSdk(){
+  if(nativeApp)return Promise.reject(Error('الربط داخل WebView غير متاح.'));
+  if(window.google?.accounts?.oauth2)return Promise.resolve();
+  if(sdk)return sdk;
+  sdk=new Promise((resolve,reject)=>{
+   const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.referrerPolicy='strict-origin';
+   const fail=()=>{s.remove();sdk=null;reject(Error('تعذّر تحميل تسجيل الدخول. افتح NOTA في Chrome وراجع الإنترنت.'))};
+   const timer=setTimeout(fail,15000);
+   s.onload=()=>{clearTimeout(timer);window.google?.accounts?.oauth2?resolve():fail()};
+   s.onerror=()=>{clearTimeout(timer);fail()};document.head.append(s)
+  });return sdk
+ }
  function connect(service){
-  return frame('خدمات Google','<p>تسجيل الدخول والمزامنة المباشرة مش مفعّلين في نسخة أندرويد التجريبية. استخدم فتح التقويم في المتصفح أو تصدير ملف الموعد. تقدر تصدّر بياناتك من الإعدادات.</p>',true);
-
+  if(service)returnMode=service;
+  if(nativeApp)return frame('ربط Google على Android',`<p class="a-lead">Google لا يسمح بتسجيل الدخول داخل متصفح مدمج في التطبيق. الربط الأصلي محتاج عميل Android مسجّل وربط آمن بالمتصفح الخارجي.</p>
+   <p>لحد ما يتم تسجيل نسخة Android رسميًا، استخدم التقويم أو صدّر نسخة بنفسك. مش هنطلب كلمة سر أو مفتاح أو رمز حسابك.</p>
+   <button class="secondary a-wide" data-s="calendar">تقويم Google أو ملف ‎.ics</button>
+   <button class="secondary a-wide" data-s="backup">تنزيل نسخة محلية</button>
+   <a class="secondary a-wide" href="https://drive.google.com/" target="_blank" rel="noopener noreferrer">فتح Google Drive</a>`,true);
+  if(!getClient())return configure();
+  frame('ربط حساب Google',`<p class="a-lead">اختار اللي تحتاجه فقط. التفويض بيتم على صفحة Google الرسمية، ومش بنطلب كلمة السر.</p>
+   <div class="sv-scopes">${Object.entries(scopes).map(([id,scope])=>`<label class="a-option"><input type="checkbox" data-scope="${id}" ${allowed(id)||returnMode===id?'checked':''}><span>${scopeText[id]}</span></label>`).join('')}</div>
+   <p class="a-hint">هنطلب بريد الحساب ومعرّفه عشان تعرف الحساب اللي بتتعامل معاه ومزامنته تكون منفصلة. التصريح مؤقت في الذاكرة فقط. أي رفع أو إضافة موعد محتاج موافقتك.</p>
+   <p class="a-hint">الربط مش معناه اعتماد التطبيق من Google، وممكن Google يطلب مراجعة أو يرفضه لو إعدادات المشروع ناقصة.</p>
+   <button class="sv-signin" data-s="loadLogin" id="svLogin">${logo}متابعة إلى Google</button>
+   <button class="a-link a-wide" data-s="config">مراجعة معرّف التطبيق</button>`,true);
+ }
+ function prepareLogin(){
+  if(!dlg.querySelector('[data-scope]:checked'))return err('اختار خدمة واحدة على الأقل.');
+  const ticket=screen,btn=find('svLogin');
+  // Do not load third-party sign-in code until explicitly requested.
+  notaAssistant.lock();btn.disabled=true;btn.textContent='تحميل التفويض الرسمي…';
+  loadSdk().then(()=>{if(ticket===screen){
+   btn.disabled=false;btn.dataset.s='signin';btn.innerHTML=logo+'تأكيد وفتح نافذة Google'
+  }}).catch(()=>{if(ticket===screen){btn.disabled=false;btn.textContent='إعادة المحاولة';err('تعذّر تحميل Google. جرّب من متصفح خارجي واتصال آمن.')}})
+ }
+ function logout(){
+  const old=auth;auth=null;home();
+  if(!old?.token)return;
+  const ticket=screen;
+  let finished=false;
+  const done=ok=>{
+   if(finished)return;finished=true;
+   if(ticket!==screen)return;
+   if(ok)toast('اتلغى السماح بالوصول عند Google.');
+   else err('اتمسحت الجلسة من نوتة. إلغاء الوصول عند Google غير مؤكّد؛ استخدم رابط حساب Google لإلغائه.');
+  };
+  const timer=setTimeout(()=>done(false),8000);
+  try{window.google.accounts.oauth2.revoke(old.token,r=>{clearTimeout(timer);done(r?.successful===true)})}
+  catch{clearTimeout(timer);done(false)}
+ }
+ function signin(){
+  if(nativeApp)return connect();
+  const chosen=[...dlg.querySelectorAll('[data-scope]:checked')].map(x=>scopes[x.dataset.scope]);
+  if(!chosen.length)return err('اختار خدمة واحدة على الأقل.');
+  const ticket=screen;
+  const login=find('svLogin');
+  const fail=msg=>{if(screen===ticket){login.disabled=false;err(msg)}};
+  try{
+   const service=google.accounts.oauth2.initTokenClient({
+    client_id:getClient(),scope:['openid','email',...chosen].join(' '),prompt:'consent select_account',include_granted_scopes:false,
+    callback:async r=>{
+     if(ticket!==screen)return;
+     if(r.error||!r.access_token)return fail('ما تمّش الربط. راجع موافقة Google وإعدادات المشروع.');
+     try{
+      const granted=(r.scope||'').split(/\s+/).filter(scope=>Object.values(scopes).includes(scope));
+      if(!granted.some(scope=>chosen.includes(scope)))return fail('لم تُمنح صلاحية للخدمات المختارة.');
+      const info=await googleCall('https://openidconnect.googleapis.com/v1/userinfo',r.access_token);
+      if(ticket!==screen)return;
+      if(!info.email||!info.sub)return fail('محتاجين صلاحية عرض البريد علشان تعرف الحساب اللي هتستخدمه.');
+      auth={email:info.email,id:info.sub,token:r.access_token,scopes:granted.filter(scope=>chosen.includes(scope)),until:Date.now()+Math.min(3600,Math.max(0,Number(r.expires_in)||0))*1000};
+      if(returnMode==='drive'&&syncRequested)syncScreen();
+      else if(returnMode==='drive')drive();
+      else if(returnMode)schedule(returnMode);
+      else home();
+      if(returnMode&&!allowed(returnMode))err('الحساب متصل، بس الخدمة دي محتاجة صلاحية من Google.')
+     }catch(e){fail(e.message)}
+    },
+    error_callback:()=>fail('نافذة Google اتقفلت أو المتصفح منعها. جرّب من Chrome واسمح بالنافذة المنبثقة.')
+   });
+   login.disabled=true;auth=null;service.requestAccessToken()
+  }catch{fail('تعذّر بدء الربط. راجع معرّف العميل وعنوان الموقع عند Google.')}
  }
  async function googleCall(url,token,opts={}){
+  const destination=new URL(url);
+  if(destination.protocol!=='https:'||destination.username||destination.password||destination.port||!['www.googleapis.com','openidconnect.googleapis.com'].includes(destination.hostname))throw Error('وجهة Google غير مسموح بها.');
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
   try{
    const r=await fetch(url,{method:opts.method||(opts.body?'POST':'GET'),headers:{Authorization:'Bearer '+token,...(opts.body?{'Content-Type':opts.type||'application/json'}:{})},body:opts.body,cache:'no-store',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
@@ -156,7 +242,7 @@ const notaServices=(()=>{
      <button type="submit" class="primary a-wide">حفظ في تقويم Google</button>`:
      `<button class="secondary a-wide" data-s="authorize" type="button">${getClient()?'ربط الحساب للحفظ المباشر':'إعداد الربط للحفظ المباشر'}</button>`}
     <button class="${allowed(kind)?'secondary':'primary'} a-wide" type="button" data-s="external">فتح الموعد في تقويم Google</button>
-    <p class="a-hint">لو فتحت التقويم بنفسك، راجع التنبيه واضغط «حفظ» هناك.</p>
+    <p class="a-hint">لو فتحت التقويم بنفسك، راجع التنبيه واضغط «حفظ» هناك. عنوان الموعد بيدخل في رابط التقويم، فاستخدم عنوانًا عامًا لو خاص.</p>
     <button class="a-link a-wide" type="button" data-s="ics">${icon('download',false,18)}تنزيل موعد بتنبيه (.ics)</button>
    </form>
    <button class="a-link a-wide" data-s="timer">${icon('clock',false,18)}الساعة ومؤقّت التركيز</button>`,true);
@@ -195,6 +281,7 @@ const notaServices=(()=>{
   },'اتحفظ الموعد والتنبيه في تقويم Google')
  }
  function syncScreen(){
+  if(nativeApp)return connect();
   returnMode='drive';syncRequested=true;
   if(editor.open)return frame('مزامنة Google Drive','<p>اقفل محرّر الملاحظة وافتح «ربط الخدمات» من القائمة الرئيسية علشان تزامن كل ملاحظاتك.</p>',true);
   let last=0;try{last=JSON.parse(localStorage.getItem('nota.sync.1.'+auth?.id))?.at}catch{}
@@ -202,12 +289,13 @@ const notaServices=(()=>{
     <p>بنحدّث ملف NOTA-Sync.json على حسابك. اضغط مزامنة هنا، وكرّرها على جهازك التاني بنفس الحساب.</p></div>
     <p class="a-hint">هنشارك ملاحظاتك وتصنيفاتك والأهداف والأرشيف والسلة في ملف غير مشفّر. بنستبعد الأمثلة والخزنة والفضفضة والمرفقات والمفاتيح وإصدارات آلة الزمن.</p>
     <p class="a-hint">لو اتغيّرت نفس الملاحظة على جهازين هنحتفظ بالنسختين. الحذف النهائي بيشيلها من ملف المزامنة، ونسختها على جهاز تاني بتروح للسلة لما تزامنه.</p>
-    ${allowed('drive')?`<p class="a-hint"><bdi>${esc(auth.email)}</bdi> · ${last?'آخر مزامنة '+when(last):'أول مزامنة على الجهاز'}</p><button class="primary a-wide" data-s="syncNow">${icon('cloud')}مزامنة الآن</button>`:
+    ${allowed('drive')?`<p class="a-hint"><bdi>${esc(auth.email)}</bdi> · ${last?'آخر مزامنة '+when(last):'أول مزامنة على الجهاز'}</p><label class="a-option"><input type="checkbox" id="svShareConsent">أوافق على رفع ودمج البيانات الموضحة أعلاه في حسابي.</label><button class="primary a-wide" data-s="syncNow">${icon('cloud')}مزامنة الآن</button>`:
     '<button class="primary a-wide" data-s="authorize">ربط حساب Google Drive</button>'}`,true)
  }
  async function doSync(){
   if(writing)return;
   if(!allowed('drive'))return connect('drive');
+  if(!find('svShareConsent')?.checked)return err('راجع البيانات اللي هتتزامن ووافق على مشاركتها الأول.');
   if(failed||editor.open)return err('احفظ التعديلات على جهازك الأول.');
   writing=true;const btns=dlg.querySelectorAll('button:enabled');btns.forEach(el=>el.disabled=true);
   const now=dlg.querySelector('[data-s=syncNow]');now.textContent='جاري المزامنة…';
@@ -221,12 +309,13 @@ const notaServices=(()=>{
   finally{writing=false}
  }
  function drive(){
+  if(nativeApp)return connect();
   syncRequested=false;
   returnMode='drive';
   frame('نسخة على Google Drive',`<div class="a-info">${icon('drive')}<span>هترفع نسخة JSON من ${arNum(db.notes.length)} ملاحظة، بما فيها الأهداف والأرشيف والسلة. الملف غير مشفّر ومش بيشمل المرفقات أو الخزنة أو مفتاح API أو جلسات التفكير المؤقتة.</span></div>
    <p class="a-hint">تقدر تنزّل الملف من Drive وتسترجعه من الإعدادات. الرفع مرة واحدة بعد موافقتك.</p>
    ${allowed('drive')?`<bdi>${esc(auth.email)}</bdi>
-    <button class="primary a-wide" data-s="upload">رفع نسخة الآن</button>
+    <label class="a-option"><input type="checkbox" id="svShareConsent">أوافق على رفع النسخة الموضحة أعلاه، وهي غير مشفّرة داخل الملف.</label><button class="primary a-wide" data-s="upload">رفع نسخة الآن</button>
     ${editor.open?'': '<button class="secondary a-wide" data-s="restoreDrive">استرجاع نسخة من Drive</button>'}`:'<button class="primary a-wide" data-s="authorize">ربط Google Drive</button>'}
    <button class="a-link a-wide" data-s="backup">نزّل نسخة على الجهاز</button>`,true)
  }
@@ -258,6 +347,7 @@ const notaServices=(()=>{
  }
  function upload(){
   if(!allowed('drive'))return connect('drive');
+  if(!find('svShareConsent')?.checked)return err('وافق على رفع النسخة بعد مراجعة البيانات المشمولة.');
   const data=JSON.stringify(backupData()),boundary='nota'+uid();
   if(new Blob([data]).size>4900000)return err('حجم النسخة كبير، نزّلها على الجهاز وارفعها من تطبيق Drive.');
   const name='NOTA-'+localTime(new Date()).replace(':','-')+'.json';
@@ -312,7 +402,7 @@ const notaServices=(()=>{
   switch(action){
    case 'close':close();break;
    case 'home':home();break;
-   case 'config':connect();break;
+   case 'config':configure();break;
    case 'forget':forgetClient();break;
    case 'origin':{
     const button=e.target.closest('[data-s]');
@@ -323,11 +413,12 @@ const notaServices=(()=>{
    }
    case 'connect':connect();break;
    case 'authorize':connect(returnMode);break;
-   case 'signin':connect();break;
-   case 'logout':auth=null;home();break;
+   case 'loadLogin':prepareLogin();break;
+   case 'signin':signin();break;
+   case 'logout':logout();break;
    case 'calendar':readFields();schedule(action);break;
    case 'drive':drive();break;
-   case 'sync':connect();break;
+   case 'sync':syncScreen();break;
    case 'syncNow':doSync();break;
    case 'upload':upload();break;
    case 'restoreDrive':restoreDrive();break;
@@ -339,6 +430,6 @@ const notaServices=(()=>{
   }
  };
  window.addEventListener('pagehide',()=>{auth=null;if(dlg.open&&!writing)close()});
- return {open,outlookFile:doc=>download('NOTA-Outlook.ics',ics(doc),'text/calendar;charset=utf-8')}
+ return {open,connected:()=>linked(),outlookFile:doc=>download('NOTA-Outlook.ics',ics(doc),'text/calendar;charset=utf-8')}
 })();
 

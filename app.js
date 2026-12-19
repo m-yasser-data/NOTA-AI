@@ -270,8 +270,8 @@ function settings(){
  ${row('backup','download','تصدير نسخة احتياطية')+row('import','upload','استيراد نسخة احتياطية')}
  ${db.notes.some(n=>n.sample&&n.status!=="trash")?row('clearExamples','trash','نقل الأمثلة للسلة','',false,'danger'):''}
  <hr>${row('install','plus','إضافة للشاشة الرئيسية')}
- ${row('lab','plug','خيارات المطورين')}
- <p class="small">NOTA AI · إصدار ١٢ · مجانية من غير إعلانات</p>`);
+ ${row('desk','lock','الخصوصية والصلاحيات','privacy')}${row('lab','plug','خيارات المطورين')}
+ <p class="small">NOTA AI · إصدار ١٣ · مجانية من غير إعلانات</p>`);
 }
 function download(name,data,mime){
  const url=URL.createObjectURL(new Blob([data],{type:mime}));
@@ -565,7 +565,7 @@ document.addEventListener('click',e=>{
  if(!el){if(cardEl)openEditor(n.id);return}
  if(a==='undoToast'){hide(snack);undoToast?.();return}
  if(a==='linkedNote'){if(get(v)?.status==='active'){finish();openEditor(v)}return}
- if(a==='desk')return desk.show(v,editor.open?edit:n);
+ if(a==='desk'){if(panel.open)closePanel();return desk.show(v,editor.open?edit:n)}
  if(a==='assistant'||a==='textTools'||a==='reflect')return notaAssistant.open(a);
  if(a==='goalChat'){openEditor();return notaAssistant.open('reflect')}
  if(a==='google'||a==='schedule'||a==='clock')return notaServices.open(a,editor.open?edit:n);

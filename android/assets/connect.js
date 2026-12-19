@@ -6,17 +6,17 @@ desk.on('links',()=>{
   const google=mode=>{close();notaServices.open(mode,source)};
   const apps=[
    ['send','البريد ومشاركة الجهاز','راجع النص قبل إرساله لأي تطبيق',()=>shareNote(home),icon('share')],
-   ['google','ربط بخدمات Google','تسجيل دخول · التقويم والنسخ الاحتياطي',()=>google('google'),$('#googleLogo').innerHTML],
-   ['ms','ربط بخدمات مايكروسوفت','Outlook ونسخة لـ OneDrive',ms,'<i></i>'],
-   ['telegram','ربط بتليجرام','مشاركة نص بعد مراجعته',()=>shareForm('telegram'),'<svg viewBox="0 0 24 24" height="24"><path fill="white" d="M2 11L22 3l-4 18-7-6 7-8-10 7Z"/></svg>'],
+   ['google','خدمات Google',location.origin==='https://appassets.androidplatform.net'?'تقويم ونسخ يدوية · لا يوجد تفويض مباشر':'تفويض رسمي اختياري · تقويم وDrive',()=>google('google'),$('#googleLogo').innerHTML],
+   ['ms','خدمات مايكروسوفت','فتح Outlook وتصدير يدوي إلى OneDrive',ms,'<i></i>'],
+   ['telegram','مشاركة بتليجرام','مشاركة يدوية · بدون ربط الحساب',()=>shareForm('telegram'),'<svg viewBox="0 0 24 24" height="24"><path fill="white" d="M2 11L22 3l-4 18-7-6 7-8-10 7Z"/></svg>'],
    ['files','ملفات الملاحظات','استيراد وتصدير ملفات نصية وMarkdown',()=>bridge.open(home),icon('note')],
    ['minutes','محضر اجتماع','حوّل كلام الاجتماع لقرارات ومهام في نوتة',meeting,icon('talk')]
   ];
-  frame('links','<p class="d-muted">راجع اللي هيتشارك قبل ما يخرج من نوتة.</p>'+
-   (!editor.open?tile(()=>google('cloud'),'مزامنة Google Drive','دمج ملاحظاتك بين أجهزتك عند الطلب','cloud','sky'):'')+
+  frame('links',tile('privacy','الخصوصية والصلاحيات','تحكم في الوصول والبيانات المشتركة','lock','mint')+
+   (!editor.open&&location.origin!=='https://appassets.androidplatform.net'?tile(()=>google('cloud'),'مزامنة Google Drive','دمج ملاحظاتك بين أجهزتك عند الطلب','cloud','sky'):'')+
    tile('lab','خيارات المطورين','تجميع ذكي · وكيلك الشخصي · MCP · أمان المفاتيح','spark','yellow')+
    apps.map(([id,label,hint,fn,graphic])=>tile(fn,label,hint,'plug','sky','<span class="d-brand '+id+'">'+graphic+'</span>')).join('')+
-   tip('Google بيدعم ربط الحساب. باقي الخدمات بتستخدم المشاركة أو الاستيراد وقت ما تحتاجهم، من غير وصول مستمر لملاحظاتك.'),'')
+   tip('الربط المباشر يحتاج تسجيلًا رسميًا واعتمادًا حسب المزوّد. بقية الخدمات تعمل بالمشاركة أو الاستيراد فقط.'),'')
  }
  function shareNote(back){
   const list=source?[source]:db.notes.filter(n=>n.status==='active');
@@ -46,9 +46,10 @@ desk.on('links',()=>{
   const local=new Date(+date-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
   const limit=a==='telegram'?3500:180;
   const titles={telegram:'نص الرسالة',outlook:'عنوان الموعد'};
-  const msg={telegram:'اختار تليجرام من قائمة المشاركة على جهازك، وبعدها اختار المحادثة. لو هتفتح رابط تليجرام مباشرة، النص ورابط نوتة هيظهروا في عنوان الصفحة وسجل المتصفّح. ما تحطّش بيانات خاصة.',outlook:'الموعد مدته ٣٠ دقيقة. راجعه واحفظه في Outlook. لو الرابط ما فتحش، استورد ملف التقويم.'};
+  const msg={telegram:'اختار تليجرام من قائمة المشاركة على جهازك أو انسخ النص والصقه بنفسك. مش بنحط محتوى الملاحظة في رابط أو سجل المتصفح.',outlook:'الموعد مدته ٣٠ دقيقة. راجعه واحفظه في Outlook. لو الرابط ما فتحش، استورد ملف التقويم.'};
   const share=async action=>{
    const text=at('shareText').value.trim();
+   if(a==='telegram'&&action==='external'){window.open('https://web.telegram.org/','_blank','noopener,noreferrer');return}
    if(!text)return error('اكتب نص أو اختار ملاحظة الأول.');
    try{
     if(action==='native')return await navigator.share({text});
@@ -64,10 +65,7 @@ desk.on('links',()=>{
      const end=new Date(+start+1800000);
      if(action==='file')return notaServices.outlookFile({label:text,start,end,minutes:10});
      url='https://outlook.live.com/calendar/0/deeplink/compose?'+new URLSearchParams({path:'/calendar/action/compose',rru:'addevent',subject:text,startdt:start.toISOString(),enddt:end.toISOString()})
-    }else{
-     url='https://t.me/share/url?'+new URLSearchParams({url:location.origin+'/',text});
-     if(a==='telegram'&&url.length>2000)return error('الرسالة طويلة على الرابط. استخدم المشاركة أو النسخ.')
-    }
+    }else{return}
     window.open(url,'_blank','noopener,noreferrer')
    }catch(e){if(e.name!=='AbortError')error('حدّد النص وانسخه يدويًا.')}
   };

@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.notaai.mobile.preview" android:versionCode="1200" android:versionName="12.0.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.notaai.mobile.preview" android:versionCode="1300" android:versionName="13.0.0">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
  <uses-permission android:name="android.permission.INTERNET"/>
  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
