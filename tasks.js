@@ -172,13 +172,23 @@ const taskHub=(()=>{
  function reminders(){
   const banner=$('#taskAlerts');if(!banner)return;
   const now=new Date();
-  const due=entries().filter(({t})=>t.alert&&!t.done&&t.due&&t.at&&new Date(t.due+'T'+t.at)<=now);
+  const rows=entries(),day=dayKey(+now);
+  if(!$('#homeBanner').hidden){
+   const date=$('#homeDate'),hour=now.getHours();
+   if(date.dateTime!==day){
+    date.dateTime=day;date.textContent=now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+   }
+   $('#greeting').textContent=hour>=5&&hour<12?'صباح الخير':hour>=12||hour<2?'مساء الخير':'أهلاً بيك';
+   $('#todayCount').textContent=arNum(rows.filter(({d,t})=>!t.done&&d===day).length);
+  }
+  const due=rows.filter(({t})=>t.alert&&!t.done&&t.due&&t.at&&new Date(t.due+'T'+t.at)<=now);
   banner.hidden=!due.length;
   if(due.length)banner.textContent='تذكير · '+due[0].t.text.slice(0,60)+(due.length>1?' · و'+arNum(due.length-1)+' كمان':'');
   banner.onclick=()=>{reset();tab='late';desk.show('dueHub')}
  }
  function reset(){tab='open';project=label=filter=level=last='';sort='due'}
  desk.on('taskHub',()=>{reset();board()});
+ desk.on('todayHub',()=>{reset();tab='today';board()});
  desk.on('dueHub',()=>board());
  setInterval(reminders,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)reminders()});
  window.refreshTaskAlerts=reminders;reminders();return {details,reminders}

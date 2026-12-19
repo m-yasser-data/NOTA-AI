@@ -1,5 +1,5 @@
 {
  "id":"./","name":"NOTA AI – نوتة","short_name":"NOTA","description":"ملاحظات وقوائم بسيطة محفوظة على جهازك.",
- "lang":"ar","dir":"rtl","display":"standalone","start_url":"./","scope":"./","background_color":"#faf9fd","theme_color":"#7245e8",
+ "lang":"ar","dir":"rtl","display":"standalone","start_url":"./","scope":"./","background_color":"#06090a","theme_color":"#06090a",
  "icons":[{"src":"./nota-192.png","sizes":"192x192","type":"image/png"},{"src":"./nota-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]
 }

@@ -47,11 +47,12 @@
 <link rel="stylesheet" href="./lab.css">
 <script defer src="./relay.js"></script>
 <script defer src="./lab.js"></script>
+<link rel="stylesheet" href="./home.css">
 </head>
 <body>
 <div id="veil" hidden></div>
 <aside id="side" aria-label="القائمة الرئيسية">
-  <div class="brand"><img src="./nota.svg" width="44" height="44" alt=""><span class="brandName" dir="ltr">NOTA <span class="d-ai">AI</span></span><button class="icon close-side" data-i="x" aria-label="إغلاق القائمة" data-action="drawerClose"></button></div>
+  <div class="brand"><button type="button" class="brandHome" data-action="home" aria-label="NOTA AI · الرجوع للرئيسية" title="الرئيسية"><img src="./nota.svg" width="44" height="44" alt=""><span class="brandName" dir="ltr">NOTA <span class="d-ai">AI</span></span></button><button class="icon close-side" data-i="x" aria-label="إغلاق القائمة" data-action="drawerClose"></button></div>
   <button class="primary new" data-action="new" title="ملاحظة جديدة"><span data-i="plus"></span><span id="newLabel">ملاحظة جديدة</span></button>
   <button class="nav shelf" data-action="desk" data-val="taskHub" aria-haspopup="dialog"><span data-i="tasks"></span>مهامي</button>
   <button class="nav shelf" data-action="desk" data-val="shop"><img src="./shop.webp" width="26" height="26" alt="">المشتريات</button>
@@ -71,7 +72,7 @@
 </aside>
 <main>
   <header>
-    <div class="heading"><button class="icon open-side" data-action="drawer" aria-label="فتح القائمة" data-i="menu"></button><h1 id="pageName">ملاحظاتي</h1><img id="rays" src="./nota.svg" alt="" width="36" height="36"></div>
+    <div class="heading"><button class="icon open-side" data-action="drawer" aria-label="فتح القائمة" data-i="menu"></button><h1 id="pageName">ملاحظاتي</h1><button type="button" class="mobileHome" data-action="home" aria-label="الرجوع للرئيسية"><img id="rays" src="./nota.svg" alt="" width="36" height="36"></button></div>
     <div class="tools">
       <div class="search"><span data-i="search"></span><input type="text" inputmode="search" id="query" autocomplete="off" aria-label="ابحث في الملاحظات" placeholder="ابحث في الملاحظات..."><button class="icon" aria-label="مسح البحث" data-i="x" data-action="clear" hidden></button><button id="voiceHome" class="icon" aria-label="كلّم نوتة" title="كلّم نوتة" data-i="mic" data-action="desk" data-val="voice"></button></div>
       <div class="view" role="group" aria-label="شكل العرض"><button class="icon" data-i="grid" title="عرض شبكي" aria-label="عرض شبكي" data-action="grid"></button><button class="icon" data-i="list" title="عرض قائمة" aria-label="عرض قائمة" data-action="list"></button><button class="icon" data-i="kanban" title="لوحة المشاريع" aria-label="لوحة المشاريع" data-action="kanban"></button><button class="icon" data-i="table" title="عرض جدول" aria-label="عرض جدول" data-action="table"></button></div>
@@ -80,6 +81,17 @@
   </header>
   <button class="d-tip" hidden id="taskAlerts" type="button" aria-live="polite"></button>
   <div id="notice" role="alert" hidden></div>
+  <section id="homeBanner" aria-labelledby="greeting" hidden>
+    <img class="coverArt" src="./nota-cover.webp" width="1500" height="500" alt="" fetchpriority="high">
+    <div class="welcome">
+      <time id="homeDate"></time>
+      <h2 id="greeting"></h2>
+      <div class="homeActions">
+        <button type="button" data-action="desk" data-val="voice"><span data-i="spark"></span>كلّم نوتة</button>
+        <button type="button" data-action="desk" data-val="todayHub">مهام اليوم <b id="todayCount">٠</b></button>
+      </div>
+    </div>
+  </section>
   <div class="quickTools" id="quick" aria-label="أدوات سريعة">
     <button data-action="desk" data-val="day"><span data-i="rise"></span>خطّط لي يومي</button>
     <button data-action="desk" data-val="taskHub"><span data-i="tasks"></span>مهامي</button>

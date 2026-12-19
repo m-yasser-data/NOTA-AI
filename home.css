@@ -1,0 +1,88 @@
+/* Both illustrations ship with the app. The paper never intercepts a tap. */
+main{position:relative;isolation:isolate;min-height:100dvh}
+body:not(.plainPaper) main::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url("./nota-paper.webp") 40px 22px/320px 320px repeat;opacity:.052;mix-blend-mode:multiply}
+.dark body:not(.plainPaper) main::before{filter:invert(1);mix-blend-mode:screen;opacity:.062}
+body:not(.plainPaper) main{background:#fffcf3}
+.dark body:not(.plainPaper) main{background:#071013}
+body .paperPref .switch{margin-inline-start:auto;background:#aeb6bb}
+body .paperPref .switch:after{transform:none;background:white}
+body .paperPref[aria-checked=true] .switch{background:var(--btn)}
+body .paperPref[aria-checked=true] .switch:after{transform:translateX(15px)}
+.dark .paperPref[aria-checked=true] .switch:after{background:#071013}
+.brandHome,.mobileHome{border-radius:14px;min-height:44px;letter-spacing:inherit}
+.mobileHome{display:none;min-width:44px}
+.brandHome img,.mobileHome img{transition:transform .2s ease}
+.brandHome:hover img,.mobileHome:hover img{transform:rotate(-9deg)}
+#pageName:focus{outline:none}
+#homeBanner{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;max-width:1350px;min-height:clamp(185px,16vw,228px);margin:0 auto 16px;border-radius:24px;background:#ffefc1;color:#2b253f;border:1px solid #35254d22}
+#homeBanner .coverArt{position:absolute;z-index:-1;left:4%;top:50%;transform:translateY(-50%);height:100%;width:auto;max-width:102%;object-fit:contain;object-position:left center;mask-image:linear-gradient(to right,#000 0 42%,transparent 60%);-webkit-mask-image:linear-gradient(to right,#000 0 42%,transparent 60%)}
+.welcome{width:56%;padding:20px clamp(24px,3vw,48px) 21px 0}
+#homeDate{display:block;color:#615571;font-size:.96rem;font-weight:570}
+#greeting{font-size:clamp(1.95rem,2.8vw,2.65rem);line-height:1.55;letter-spacing:0;font-weight:800;margin:0 0 10px}
+.homeActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.homeActions button{min-height:43px;padding:7px 16px;border-radius:14px;font-size:.96rem;font-weight:700;gap:8px}
+.homeActions [data-val=voice]{background:#2b253f;color:#fffdf3}
+.homeActions [data-val=voice] span{color:#ffda44}
+.homeActions [data-val=todayHub]{background:#fff9e5;border:1px solid #d9c994}
+.homeActions b{font-size:.94rem;min-width:24px;line-height:24px;border-radius:8px;background:#ffdb59;color:#2b253f}
+.homeActions button:hover{box-shadow:0 0 0 2px #937dbe}
+.homeActions svg{height:19px;width:19px}
+#board .d-start{padding:25px 10px 45px}
+#board .d-start h2{font-size:1.45rem}
+#taskAlerts{max-width:1350px;margin-inline:auto}
+@media(min-width:1041px){#side .brand{padding-inline:4px}.brandHome{gap:10px}}
+@media(max-width:1040px){
+ .heading .mobileHome{display:inline-flex}
+ .heading .mobileHome #rays:not([hidden]){display:block;width:34px;height:34px;margin:0}
+ .heading{min-width:0;flex:1}
+ .heading h1{min-width:0}
+}
+@media(max-width:840px){#homeBanner{min-height:170px}.welcome{padding:16px 22px 17px 0}.homeActions button{font-size:.9rem;padding-inline:12px}.heading h1{font-size:1.55rem}}
+@media(max-width:730px){
+ #homeBanner{min-height:154px;margin-bottom:12px;border-radius:19px}
+ #homeBanner .coverArt{left:0;max-width:101%}
+ .welcome{width:57%;padding:16px 16px 16px 2px}
+ #greeting{font-size:1.65rem;margin-bottom:7px}
+ #homeDate{font-size:.88rem}
+ .homeActions{gap:6px}
+ .homeActions button{padding-inline:9px;min-height:41px;gap:5px}
+ .heading{max-width:calc(100% - 201px);gap:3px}
+ .heading .mobileHome #rays:not([hidden]){width:30px;height:30px}
+}
+@media(max-width:540px){
+ main>header{gap:10px}
+ .heading{max-width:100%;flex:0 0 100%;gap:6px}
+ .heading .mobileHome{margin-inline-start:auto}
+ .tools{display:flex;flex-wrap:wrap;gap:8px}
+ .tools .view,.tools .sort{position:static}
+ .tools .view{flex:0 1 auto;order:2}
+ .tools .sort{flex:none;order:3}
+ .tools .search{flex:1 1 130px;min-width:0;order:1;height:43px;gap:4px;padding-inline:10px 4px}
+ .tools .view .icon{width:29px}
+ .tools .search [data-i=search]{display:none}
+ .tools .search input{font-size:.9rem}
+ .tools .search .icon{width:32px}
+ .tools .search:focus-within{flex-basis:100%}
+ .tools .search:focus-within~.view,.tools .search:focus-within~.sort{display:none}
+ #homeBanner{min-height:150px}
+ .welcome{padding:13px 14px 13px 0}
+ #greeting{font-size:1.45rem}
+ .homeActions button{font-size:.88rem;min-height:39px;padding:5px 10px}
+ .homeActions [data-val=todayHub]{border:0;background:transparent;padding-inline:4px;gap:6px}
+ .homeActions{flex-direction:column;align-items:start;gap:1px}
+ #homeBanner .coverArt{max-width:108%;left:-1%}
+ #homeDate{font-size:.83rem}
+ .quickTools button{font-size:.88rem}
+ body:not(.plainPaper) main::before{background-size:244px 244px}
+}
+@media(max-width:385px){
+ .tools .search{flex-basis:100%}
+ .tools .view{flex:1;justify-content:space-evenly}
+ .tools .view .icon{width:23%}
+ .tools .search:focus-within~.view,.tools .search:focus-within~.sort{display:flex}
+ #greeting{font-size:1.3rem}
+ .welcome{width:57%;padding-inline-start:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #homeBanner:not([hidden]) .welcome{animation:notaEnter .24s ease-out}
+}

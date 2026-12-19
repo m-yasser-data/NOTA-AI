@@ -19,6 +19,6 @@ assert(!/fetch\(|window\.open\(|googleusercontent|googleapis/.test(code));
 for(const file of ['index.html','app.js','desk.js','lab.js','privacy.js','privacy.html','sw.js','files.js'])assert(!/ربط الخدمات|accounts\.google\.com|data-val="links"|sync\.js|connect\.js/.test(read(file)),file);
 assert(!fs.existsSync('dist/sync.js'));assert(!fs.existsSync('dist/connect.js'));
 assert(read('style.css').includes('prefers-reduced-motion:reduce'));
-assert(read('sw.js').includes('nota-shell-v15'));
+assert(read('sw.js').includes('nota-shell-v16'));
 assert(read('lab.js').includes('relay.connect'));assert(read('assistant.js').includes('gemini'));
 console.log('PASS obsolete account settings removed, notes retained, local private ICS, no account integrations, reduced-motion support and developer features retained');

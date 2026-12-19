@@ -49,13 +49,14 @@ function save(){
 function load(){
  try{
   const p=JSON.parse(localStorage.getItem(prefsKey));
-  if(p)prefs={dark:p.themeChoice?p.dark!==false:true,themeChoice:!!p.themeChoice,view:['grid','list','kanban','table'].includes(p.view)?p.view:'grid',sort:Object.hasOwn(sorts,p.sort)?p.sort:'recent',size:[1,1.14,1.28].includes(p.size)?p.size:1};
+  if(p)prefs={paper:p.paper!==false,dark:p.themeChoice?p.dark!==false:true,themeChoice:!!p.themeChoice,view:['grid','list','kanban','table'].includes(p.view)?p.view:'grid',sort:Object.hasOwn(sorts,p.sort)?p.sort:'recent',size:[1,1.14,1.28].includes(p.size)?p.size:1};
   lastRaw=localStorage.getItem(key);
   db=lastRaw?JSON.parse(lastRaw):initial();if(addNewTags(db)||!lastRaw)save();
  }catch{db=initial();addNewTags(db);failed=true;warn('مش قادر أقرأ التخزين المحلي. خُد نسخة احتياطية قبل إغلاق الصفحة.')}
 }
 function applyPrefs(remember=true){
  document.documentElement.classList.toggle('dark',prefs.dark);
+ document.body.classList.toggle('plainPaper',prefs.paper===false);
  document.documentElement.style.setProperty('--size',prefs.size+'rem');
  $('.themeSwitch').setAttribute('aria-checked',String(prefs.dark));
  $('meta[name=theme-color]').content=prefs.dark?'#06090a':'#f9f9fc';
@@ -90,7 +91,7 @@ function nav(){
  query.placeholder=innerWidth<=405?'بحث ذكي…':isStage(page)?'ابحث في المرحلة دي...':'بحث ذكي في ملاحظاتك…';
  $('#quick').hidden=page!=='all'||!!query.value;
  query.setAttribute('aria-label',isStage(page)?'ابحث في المرحلة دي':'ابحث في الملاحظات');
- $('#rays').hidden=page!=='all';
+ $('#homeBanner').hidden=$('#quick').hidden;
  $('#nav').innerHTML=Object.keys(layouts).map((id,i)=>`<button class="nav" data-action="page" data-val="${id}" ${id===page?'aria-current="page"':''}>${icon(['note','heart','archive','trash'][i])}${i===0?'كل الملاحظات':layouts[id]}${total[id]?'<span class="count">'+total[id]+'</span>':''}</button>`).join('');
  $('#nav').children[0].insertAdjacentHTML('afterend',goalNav(active));
  $('#tags').innerHTML=tagsShown().map(t=>`<div class="tagWrap"><button class="nav" data-action="page" data-val="${t.id}" ${page===t.id?'aria-current="page"':''}>${dot(t.c)}<span class="cut">${esc(t.name)}</span></button>${button('editTag','more','تعديل تصنيف '+t.name,'data-val="'+t.id+'"')}</div>`).join('');
@@ -137,7 +138,7 @@ function render(){
  if(!notes.length){
   if(isStage(page)&&!q.length){board.innerHTML='';return}
   if(page==='all'&&!q.length&&!db.notes.length){
-   board.innerHTML=`<section class="d-start"><div class="d-art">${doodle('planner')}${doodle('bulb')}${doodle('books')}</div><h2>إيه اللي في بالك؟</h2>
+   board.innerHTML=`<section class="d-start"><h2>إيه اللي في بالك؟</h2>
     <p>اكتب أول فكرة أو اعمل قائمة لمهامك.<br>نوتة هتحفظها على جهازك تلقائيًا.</p>
     <button class="primary" data-action="new">${icon('plus')} اكتب أول ملاحظة</button>
     <button class="secondary" data-action="desk" data-val="templates">${icon("templates")} ابدأ من قالب</button>
@@ -267,12 +268,13 @@ panel.addEventListener('submit',e=>{
 function settings(){
  displayPanel('الإعدادات',`
  <div class="hrow">حجم الخط<div class="view">${[1,1.14,1.28].map((v,i)=>`<button class="icon" data-action="size" data-val="${v}" aria-label="${['عادي','كبير','كبير جدًا'][i]}" aria-pressed="${prefs.size===v}" style="font-size:${v}rem;font-weight:650">أ</button>`).join('')}</div></div>
+ <button class="nav paperPref" role="switch" data-action="paper" aria-checked="${prefs.paper!==false}">رسومات الخلفية<span class="switch"></span></button>
  <hr><h3>بياناتك</h3><p class="small">الملاحظات محفوظة في المتصفح ده على جهازك. قبل تغيير الجهاز أو مسح بيانات المتصفح، نزّل نسخة احتياطية. النسخة بتشمل الأرشيف والسلة، من غير المرفقات والخزنة وإصدارات آلة الزمن. الملف غير مشفّر.</p>
  ${row('backup','download','تصدير نسخة احتياطية')+row('import','upload','استيراد نسخة احتياطية')}
  ${db.notes.some(n=>n.sample&&n.status!=="trash")?row('clearExamples','trash','نقل الأمثلة للسلة','',false,'danger'):''}
  <hr><p>نسخة أندرويد التجريبية · الحفظ على الجهاز. صدّر نسخة قبل إزالة التطبيق.</p>
  ${row('desk','lock','الخصوصية والصلاحيات','privacy')}${row('lab','plug','خيارات المطورين')}
- <p class="small">NOTA AI · إصدار ١٥ · مجانية من غير إعلانات</p><div class="a-backbar"><button class="secondary" data-action="closePanel">رجوع</button></div>`);
+ <p class="small">NOTA AI · إصدار ١٦ · مجانية من غير إعلانات</p><div class="a-backbar"><button class="secondary" data-action="closePanel">رجوع</button></div>`);
 }
 function download(name,data,mime){mobile.download(name,data,mime)}
 function backupData(){return {app:'NOTA',version:db.version,tags:db.tags,notes:db.notes.map(({files,links,...n})=>n)}}
@@ -557,7 +559,7 @@ document.addEventListener('click',e=>{
  const n=get(inMenu?menuNote:cardEl?.dataset.id);
  if(!popup.hidden){
   closePopup();
-  if(!inMenu&&a!=='finish'&&a!=='closePanel')return
+  if(!inMenu&&a!=='home'&&a!=='finish'&&a!=='closePanel')return
  }
  if(e.target===$('#veil'))return drawer();
  if(!el){if(cardEl)openEditor(n.id);return}
@@ -578,6 +580,7 @@ document.addEventListener('click',e=>{
     db.tags=db.tags.filter(t=>t.id!==tagToEdit.id);db.notes.forEach(n=>{if(n.tag===tagToEdit.id)n.tag=''});save();render()
    });break;
    case 'lab':closePanel();desk.show('lab');break;
+   case 'paper':prefs.paper=prefs.paper===false;applyPrefs();el.setAttribute('aria-checked',String(prefs.paper));break;
    case 'size':prefs.size=+v;applyPrefs();settings();break;
    case 'backup':exportBackup();break;
    case 'import':$('#importFile').click();break;
@@ -594,6 +597,8 @@ document.addEventListener('click',e=>{
  switch(a){
   case 'drawer':drawer(true);break;
   case 'drawerClose':drawer();break;
+  case 'home':
+   clearTimeout(searchDelay);navigate('all');$('#pageName').setAttribute('tabindex','-1');$('#pageName').focus({preventScroll:true});break;
   case 'page':navigate(v);break;
   case 'examples':{
    const demo=initial(true);
