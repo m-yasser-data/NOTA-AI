@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="19 1 104 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <title>NOTA AI</title>
+ <defs><linearGradient id="sun" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#ffe45e"/><stop offset=".6" stop-color="#ffce32"/><stop offset="1" stop-color="#ffb522"/></linearGradient></defs>
+ <rect x="19" y="1" width="104" height="104" rx="24" fill="#fff0c4"/>
+ <g stroke="#2b253f" stroke-width="4.9">
+
+<g transform="rotate(13 69 60)">
+<path fill="url(#sun)" d="M56 80C55 66 40 64 40 47 40 8 99 8 99 47 99 66 83 68 83 80Z"/>
+<path d="M93 40q7 15-11 29l-3 10h-7c0-20 24-15 21-39" fill="#ffad2f" stroke="none"/>
+<path d="M49 45q1-12 13-16" stroke="#fffce3" stroke-width="5"/>
+<path d="M64 79C65 61 52 53 58 50c5-3 6 8 12 8s6-11 11-8c6 4-8 12-7 29" stroke-width="3.1"/>
+<path d="M62 92q7 17 16 0" fill="#8381ad"/>
+<path d="M56 79h27v9q0 7-7 7H63q-7 0-7-7Z" fill="#ccc4fa"/>
+<path d="m57 87 26-3m-22 9 18-3"/>
+
+</g></g></svg>

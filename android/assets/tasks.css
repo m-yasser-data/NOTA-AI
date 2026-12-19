@@ -1,0 +1,69 @@
+#desk[data-mode=taskHub],#desk[data-mode=draw]{width:min(710px,96vw)}
+.qRow,.qTools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:space-between;margin-block:9px}
+#desk .qRow .field{flex:1;min-width:65px;margin:0}
+#qForm{border:1px solid var(--line);border-radius:17px;padding:4px 13px;background:var(--chip);margin-bottom:15px}
+.qRow.qHelp{margin-block:2px 5px}
+.qHelp small{flex:1}
+.qTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:16px}
+.qTabs button{background:var(--bg);color:var(--text);border-radius:12px;padding:10px 13px;justify-content:space-between;gap:6px;min-height:44px;font-size:.94rem;border:1px solid var(--line)}
+.qTabs b{color:var(--main);font-weight:750}
+.qTabs button[aria-pressed=true]{color:var(--main);border-color:var(--main);background:var(--selected);font-weight:700}
+#qList{margin-top:6px}
+.qItem{display:flex;align-items:flex-start;gap:9px;padding:13px 6px;border-bottom:1px solid var(--line)}
+.qItem:hover,.qItem.qNew{background:var(--hover);border-radius:12px}
+.qText{flex:1;min-width:0;text-align:start;display:block;overflow-wrap:anywhere}
+.qText strong,.qText small{display:block;text-align:start}
+.qText strong{font-weight:620}
+.qText:hover strong,.qMeta:hover{color:var(--main)}
+.qTick{width:34px;height:36px;flex:none;color:var(--main)}
+.qTick svg{width:23px;height:23px}
+.qDone .qText strong{color:var(--muted);text-decoration:line-through}
+#desk .qLate small,.qItem[data-p="1"] .qTick{color:var(--danger)}
+.qItem[data-p="2"] .qTick{color:#ce7810}
+.qItem[data-p="3"] .qTick{color:#438edf}
+.qDelay{color:var(--muted)}
+.qBlank{text-align:center;padding:30px 10px;display:grid;justify-items:center;gap:8px;color:var(--muted)}
+#qMsg:empty{display:none}
+#qMsg:not(:empty){color:var(--main)}
+#qSteps input[type=checkbox]{width:21px;height:21px;flex:none;accent-color:var(--main)}
+#qDetail .d-pair{margin-top:10px}
+#qDetail .d-pair label{min-width:0;overflow:hidden}
+#qDetail .d-pair :is(input,select){max-width:100%}
+#qDetail input[type=date],#qDetail input[type=time]{padding-inline:5px}
+#qDetail .primary{flex:1}
+#taskAlerts{border:1px solid var(--line);width:100%;overflow-wrap:anywhere;justify-content:flex-start}
+#writing .editTask .qEdit{color:var(--main);opacity:.9;flex:none}
+#writing .editTask>button{flex:none}
+.qMeta{display:block;color:var(--muted);font-size:.88rem;overflow-wrap:anywhere;margin:0 32px 10px;text-align:start}
+.qTools{justify-content:flex-start}
+.qTools [data-color]{width:35px;height:35px;background:var(--c);border-radius:50%;border:3px solid var(--paper);outline:1px solid var(--line)}
+.qTools [aria-pressed=true]{outline:2px solid var(--main);outline-offset:2px}
+#pad{display:block;width:100%;height:auto;touch-action:none;border-radius:14px;box-shadow:0 0 0 1px var(--line);cursor:crosshair}
+#desk #paper{max-width:128px}
+#brush{width:95px;vertical-align:middle}
+.qMap{position:relative;height:300px;background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/17px 17px;border-radius:18px;margin-block:10px;direction:ltr}
+.qMap svg{position:absolute;width:100%;height:100%;stroke:var(--main);stroke-width:.45;opacity:.6}
+.qNode{position:absolute;transform:translate(-50%,-50%);left:50%;top:50%;width:30%;height:62px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.6;direction:rtl;font-size:.9rem;overflow-wrap:anywhere;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:var(--lift)}
+.qNode.center,.qNode:hover{background:var(--selected);color:var(--main);border-color:var(--main);font-weight:660}
+.qNode:active{transform:translate(-50%,-50%)}
+@media(max-width:540px){
+ #desk[data-mode=taskHub] .a-page{padding:12px}
+ .qTabs{grid-template-columns:1fr 1fr}
+ .qTabs button{padding:6px 10px;font-size:.9rem}
+ .qRow{gap:6px}
+ .qRow :is(.primary,.secondary){padding-inline:10px;font-size:.9rem}
+ .qItem{gap:4px}
+ #qForm{padding-inline:8px}
+ .qTools{gap:6px}
+ .qTools [data-color]{width:30px;height:30px}
+ #writing .editTask{gap:4px}
+ #writing .editTask .qEdit{width:28px}
+ #writing .editTask textarea{min-width:0}
+}
+
+.qTick .tick{width:21px;height:21px;border-radius:50%;color:inherit}
+.qTick .tick svg{width:14px;height:14px}
+.qDone .tick{background:var(--btn);color:white;border-color:var(--btn)}
+.dark .qDone .tick{color:#071216}
+.qDone .tick svg{opacity:1}
+.foldDone .editTask.done,.foldDone .editTask.done+.qMeta,.quiet .qMeta,.quiet .qEdit,.quiet .qOptions{display:none!important}

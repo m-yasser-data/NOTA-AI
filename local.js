@@ -167,13 +167,8 @@ const taskKit=(()=>{
  const validDate=d=>typeof d==='string'&&/^[1-9]\d{3}-\d\d-\d\d$/.test(d)&&Number.isFinite(+new Date(d+'T12:00:00'))&&dayKey(d+'T12:00:00')===d;
  const validTime=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
  function buy(v){
-  if(!v||!Number.isInteger(v.store)||v.store<0||v.store>4||!Number.isInteger(v.qty)||v.qty<1||v.qty>9999||!Number.isFinite(v.price)||v.price<0||v.price>1e10)return;
-  const b={store:v.store,qty:v.qty,price:v.price,url:''};
-  try{
-   const u=new URL(v.url),host=['amazon.eg','noon.com','jumia.com.eg','alibaba.com','ebay.com'][v.store];
-   if(u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&(u.hostname===host||u.hostname.endsWith('.'+host)))b.url=u.href
-  }catch{}
-  return b
+  if(!v||!Number.isInteger(v.qty)||v.qty<1||v.qty>9999||!Number.isFinite(v.price)||v.price<0||v.price>1e10)return;
+  return {qty:v.qty,price:v.price}
  }
  function fields(t){
   const m={};if(buy(t.buy))m.buy=buy(t.buy);

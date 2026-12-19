@@ -1,0 +1,43 @@
+.brand img,.heading #rays{border-radius:50%;object-fit:contain}
+.heading #rays{width:37px;height:37px;align-self:center;margin:0}
+.dark :is(.brand img,.heading #rays){background:#fff0c4;padding:2px}
+.pageBar,#pageTrail:not(:empty),#subPages:not(:empty){display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:12px;color:var(--muted);font-size:.86rem}
+.pageBar button,#pageTrail button,#subPages button{min-height:36px;padding:3px 10px;border-radius:10px;color:var(--text);gap:6px;max-width:100%;overflow-wrap:anywhere}
+.pageBar button{border:1px solid var(--soft);background:var(--chip)}
+.pageBar b{font:bold 18px sans-serif;color:var(--main)}
+#pageTrail button,#subPages button,.pageBar button:hover{color:var(--main);background:var(--hover)}
+#subPages:not(:empty){margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+#subPages strong{width:100%;margin-bottom:4px}
+#editor.quiet :is(.pageBar,#pageTrail,#subPages){display:none}
+.pLine{display:flex;width:100%;padding:10px 12px;min-height:45px;gap:12px;border-radius:12px;align-items:center;justify-content:flex-start;text-align:start;overflow-wrap:anywhere;color:var(--ink)}
+.pLine:hover,.pLine:focus-visible,.pDay:hover,.pLine:active{background:var(--hover);color:var(--main)}
+.pLine b{display:grid;place-items:center;background:var(--chip);border-radius:9px;min-width:37px;height:32px;color:var(--main);font:bold 15px system-ui}
+.pLine small{margin-inline-start:auto;color:var(--muted);font:14px monospace}
+[data-mode=outline] .pLine{border-inline-start:3px solid var(--selected);border-radius:3px;margin:3px 0}
+.pMonth{display:flex;align-items:center;gap:12px}
+.pMonth strong{min-width:96px;text-align:center}
+.pMonth .secondary{font:24px system-ui;min-width:40px;min-height:40px;padding:0}
+.pMonth .a-link{margin-inline-start:auto}
+.pGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:12px 0;gap:4px;text-align:center}
+.pGrid strong{color:var(--muted);font-size:.83rem}
+.pDay{height:clamp(36px,5.6vh,47px);position:relative;border-radius:12px;font-weight:550;color:var(--ink)}
+.pDay[aria-current]{box-shadow:inset 0 0 0 1.5px var(--main);color:var(--main)}
+.pDay[data-busy]:after{position:absolute;content:"";bottom:3px;width:5px;height:5px;background:var(--main);border-radius:50%}
+.pDay[aria-pressed=true]{background:var(--main);color:white}
+.pDay[aria-pressed=true]:after{background:currentColor}
+.pEvent{display:grid;gap:4px 12px;grid-template-columns:1fr auto;align-items:center;border:1px solid var(--line);padding:6px 12px;border-radius:14px;margin-block:8px}
+.pEvent .pLine{grid-column:1/-1;padding:4px}
+#desk .pEvent .field{max-width:190px;padding:5px;margin:0 0 7px}
+#desk[data-mode=calendar] h3{padding-top:13px;border-top:1px solid var(--line)}
+#desk[data-mode=calendar] .d-row .field{flex-basis:120px;text-overflow:ellipsis}
+@media(max-width:720px){
+ .heading #rays{width:29px;height:29px}
+ .pageBar button{padding:4px 7px;font-size:.8rem}
+ .pMonth{gap:7px}
+ .pGrid{gap:2px}
+}
+@media(max-width:405px),(min-width:455px) and (max-width:730px){.heading #rays:not([hidden]){display:block;margin-inline-start:6px}}
+.pDeadline{display:inline-flex;gap:5px;align-items:center;color:var(--muted);margin-inline-start:auto}
+@media(min-width:1041px){.heading #rays{display:none}}
+
+.dark .pDay[aria-pressed=true]{color:#071318}

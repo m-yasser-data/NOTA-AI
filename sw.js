@@ -1,4 +1,4 @@
-const CACHE='nota-shell-v11';
+const CACHE='nota-shell-v12';
 const shell=['./','./index.html','./style.css','./art.js','./app.js','./work.css','./work.js','./pages.css','./pages.js','./ten.js','./ten.css','./lab.css','./lab.js','./relay.js','./shop.webp','./tasks.js','./tasks.css','./studio.js','./voice.js','./bridge.js','./voice.css','./goals.js','./services.js','./sync.js','./desk.js','./safe.js','./planner.js','./connect.js','./media.js','./local.js','./memory-worker.js','./desk.css','./goals.css','./assistant.css','./assistant.js','./noto-arabic.woff2','./nota.svg','./nota-favicon.svg','./nota-180.png','./nota-192.png','./nota-512.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{

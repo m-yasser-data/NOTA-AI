@@ -5,7 +5,6 @@ desk.on('links',()=>{
  function home(){
   const google=mode=>{close();notaServices.open(mode,source)};
   const apps=[
-   ['stores','حسابات المتاجر','تفضيلات التسوق وفتح الحسابات',()=>desk.go('stores'),'<img src="./shop.webp" width="40" height="40" alt="">'],
    ['send','البريد ومشاركة الجهاز','راجع النص قبل إرساله لأي تطبيق',()=>shareNote(home),icon('share')],
    ['google','ربط بخدمات Google','تسجيل دخول · التقويم والنسخ الاحتياطي',()=>google('google'),$('#googleLogo').innerHTML],
    ['ms','ربط بخدمات مايكروسوفت','Outlook ونسخة لـ OneDrive',ms,'<i></i>'],

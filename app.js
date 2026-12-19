@@ -271,7 +271,7 @@ function settings(){
  ${db.notes.some(n=>n.sample&&n.status!=="trash")?row('clearExamples','trash','نقل الأمثلة للسلة','',false,'danger'):''}
  <hr>${row('install','plus','إضافة للشاشة الرئيسية')}
  ${row('lab','plug','خيارات المطورين')}
- <p class="small">NOTA AI · إصدار ١١ · مجانية من غير إعلانات</p>`);
+ <p class="small">NOTA AI · إصدار ١٢ · مجانية من غير إعلانات</p>`);
 }
 function download(name,data,mime){
  const url=URL.createObjectURL(new Blob([data],{type:mime}));

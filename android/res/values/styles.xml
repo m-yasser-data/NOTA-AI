@@ -1,0 +1,9 @@
+<resources>
+<style name="Nota" parent="android:style/Theme.Material.NoActionBar">
+<item name="android:windowBackground">#06090a</item>
+<item name="android:colorAccent">#ffd84a</item>
+<item name="android:statusBarColor">#06090a</item>
+<item name="android:navigationBarColor">#06090a</item>
+<item name="android:windowActionModeOverlay">true</item>
+</style>
+</resources>
