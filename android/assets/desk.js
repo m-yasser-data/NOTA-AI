@@ -1,8 +1,8 @@
 'use strict';
 const desk=(()=>{
  const pane=$('#desk'),at=id=>pane.querySelector('#'+id);
- const names={shop:'المشتريات',taskHub:'مهامي',taskDetail:'تفاصيل المهمة',map:'خريطة الأفكار',draw:'مساحة الرسم',voice:'كلّم نوتة',read:'قراءة الملاحظة',calendar:'تقويم الملاحظات',tree:'الصفحات الفرعية',outline:'فهرس الملاحظة',commands:'أوامر الكتابة',templates:'مكتبة القوالب',references:'روابط الملاحظة',templateFlag:'قالب من ملاحظاتي',tools:'أدوات نوتة',links:'ربط الخدمات',memory:'الذاكرة الذكية',week:'تقرير الأسبوع',day:'خطّط لي يومي',vent:'مساحة الفضفضة',history:'آلة الزمن',vault:'الخزنة الخاصة',quiet:'وضع الهدوء',smartSearch:'البحث الذكي',local:'تحليل على الجهاز',media:'الصوت والصور'};
- const icons={shop:'tasks',taskHub:'tasks',taskDetail:'tasks',map:'memory',draw:'pen',voice:'mic',read:'book',calendar:'calendar',tree:'relation',outline:'list',commands:'pen',templates:'templates',references:'relation',templateFlag:'templates',tools:'spark',links:'plug',memory:'memory',week:'stats',day:'rise',vent:'talk',history:'rewind',vault:'lock',quiet:'leaf',smartSearch:'search',local:'spark',media:'clip'};
+ const names={shop:'المشتريات',taskHub:'مهامي',taskDetail:'تفاصيل المهمة',map:'خريطة الأفكار',draw:'مساحة الرسم',voice:'كلّم نوتة',read:'قراءة الملاحظة',calendar:'تقويم الملاحظات',tree:'الصفحات الفرعية',outline:'فهرس الملاحظة',commands:'أوامر الكتابة',templates:'مكتبة القوالب',references:'روابط الملاحظة',templateFlag:'قالب من ملاحظاتي',tools:'أدوات نوتة',files:'ملفات الملاحظات',memory:'الذاكرة الذكية',week:'تقرير الأسبوع',day:'خطّط لي يومي',vent:'مساحة الفضفضة',history:'آلة الزمن',vault:'الخزنة الخاصة',quiet:'وضع الهدوء',smartSearch:'البحث الذكي',local:'تحليل على الجهاز',media:'الصوت والصور'};
+ const icons={shop:'tasks',taskHub:'tasks',taskDetail:'tasks',map:'memory',draw:'pen',voice:'mic',read:'book',calendar:'calendar',tree:'relation',outline:'list',commands:'pen',templates:'templates',references:'relation',templateFlag:'templates',tools:'spark',files:'note',memory:'memory',week:'stats',day:'rise',vent:'talk',history:'rewind',vault:'lock',quiet:'leaf',smartSearch:'search',local:'spark',media:'clip'};
  let origin=null,screen='',cleanup=null,serial=0;
  const events=new Map();
  const on=(k,f)=>events.set(k,f);
@@ -33,7 +33,7 @@ const desk=(()=>{
  on('close',close);
  on('tools',()=>frame('tools',`<div class="d-local">${icon('spark',false,18)} على جهازك · من غير API</div><div class="d-grid">${[
   ['taskHub','قوائم ومواعيد وتكرار','lilac'],['map','استكشف الروابط بين ملاحظاتك','mint'],['draw','ارسم بإصبعك أو بالقلم','peach'],['voice','اتكلم واسمع الرد','sky'],['day','رتّب أولوياتك','yellow'],['memory','اربط الأفكار المتشابهة','lilac'],['week','تابع إنجازاتك','mint'],['vent','جلسة مؤقتة','pink'],['vault','ملاحظات مشفّرة','sky'],['history','استرجع إصدار قديم','peach'],['quiet','اكتب من غير تشتيت','mint'],['smartSearch','دوّر بكلمات قريبة','lilac']
- ].map(([a,h,c])=>tile(a,names[a],h,icons[a],c)).join('')}</div>`+tile('links','ربط الخدمات','المزامنة والمشاركة والاستيراد','plug','sky'),''));
+ ].map(([a,h,c])=>tile(a,names[a],h,icons[a],c)).join('')}</div>`+tile('files','ملفات الملاحظات','استيراد وتصدير Markdown','note','sky')+tile('meeting','محضر اجتماع','استخرج القرارات والمهام محليًا','talk','mint')+tile(()=>{close();notaServices.open('clock')},'مؤقّت التركيز','وقت العمل والاستراحة','clock','yellow')+tile(()=>{close();notaServices.open('schedule')},'ملف موعد','تنزيل تقويم محلي','calendar','sky')+tile('lab','خيارات المطورين','API وMCP والوكيل الشخصي','plug','lilac'),''));
  on('quiet',()=>{close();if(!editor.open)openEditor();quietMode();$('#title').focus()});
  on('smartSearch',()=>{close();navigate('all');query.focus();toast('جرّب «فلوس» للميزانية أو «سفر» للرحلات.')});
  function memory(n=origin,ready=null){

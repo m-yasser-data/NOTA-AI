@@ -184,7 +184,7 @@ const pages=(()=>{
     if(!id)return error('اختار ملاحظة الأول.');
     assign(other.find(n=>n.id===id),selected)
    },'تحديد الموعد','','secondary','id="pAssign"')):''}
-   <p class="small">النقطة تحت اليوم معناها إن فيه موعد. التقويم ده خاص بملاحظات نوتة، وتغيير الموعد هنا مش بيغيّر أحداث Google.</p>`,'');
+   <p class="small">النقطة تحت اليوم معناها إن فيه موعد. التقويم ده خاص بملاحظات نوتة ومحفوظ على جهازك.</p>`,'');
   if(at('pExisting'))at('pExisting').onchange=()=>at('pAssign').textContent=get(at('pExisting').value)?.due?'نقل الموعد':'تحديد الموعد';
   at('pNewTitle').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add()}};
   items.forEach((n,i)=>at('pDue'+i).onchange=e=>{if(e.target.value)assign(n,e.target.value)})

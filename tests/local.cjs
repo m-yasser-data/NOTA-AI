@@ -2,9 +2,9 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto').webcrypto;
 const strokes={},plain=n=>[n.title,n.body,...n.tasks.map(t=>t.text)].join('\n'),tag=()=>null,titleOf=n=>n.title,uid=()=>crypto.randomUUID().replace(/-/g,''),isStage=()=>false,clone=structuredClone;
 const colors={blank:1},pics={none:1},dots=['red'],desk={on:()=>{}};
-const source=['local','safe','sync'].map(name=>fs.readFileSync('dist/'+name+'.js','utf8')).join('\n');
-eval(source+';run(engine,sealedNotes,cloud,calcAgenda).catch(e=>{console.error(e);process.exit(1)})');
-async function run(engine,safe,sync,plan){
+const source=['local','safe'].map(name=>fs.readFileSync('dist/'+name+'.js','utf8')).join('\n');
+eval(source+';run(engine,sealedNotes,calcAgenda).catch(e=>{console.error(e);process.exit(1)})');
+async function run(engine,safe,plan){
  const record={id:'abc',title:'ميزانية الرحلة',body:'نحسب التكاليف',updated:1000,created:900,status:'active',tasks:[]};
  assert(engine.score(record,'فلوس السفر')>0);assert(engine.score(record,'ميزانيه')>0);
  assert(engine.related(record,[record,{...record,id:'xyz',title:'مصاريف الفندق',body:''}]).length===1);
@@ -15,24 +15,5 @@ async function run(engine,safe,sync,plan){
  const x=await safe.unlock('dummy phrase',null);const data=await safe.seal(x.key,x.salt,[record]);
  assert(!data.includes(record.title));assert.notEqual(data,await safe.seal(x.key,x.salt,[record]));assert.equal((await safe.unlock('dummy phrase',data)).rows[0].title,record.title);
  await assert.rejects(safe.unlock('wrong phrase',data));let damaged=JSON.parse(data);damaged.cipher='AbaF'+damaged.cipher.slice(4);await assert.rejects(safe.unlock('dummy phrase',JSON.stringify(damaged)));
- const empty={format:'NOTA-Drive-1',notes:[],tags:[],excluded:[]};
- const a=await sync.merge({notes:[{...record,files:[{id:'attachment'}]},{...record,id:'dummy',sample:true}],tags:[]},empty);
- assert.equal(a.uploads,1);assert.equal(a.payload.notes.length,1);assert(!JSON.stringify(a.payload).includes('attachment'));
- const b=await sync.merge({notes:[],tags:[]},a.payload);assert.equal(b.downloads,1);
- b.next.notes[0].body='edit on device B';
- const b2=await sync.merge(b.next,a.payload,b.base);
- assert.equal(b2.uploads,1);
- const a2=await sync.merge(a.next,b2.payload,a.base);
- assert.equal(a2.next.notes[0].body,'edit on device B');assert.equal(a2.next.notes[0].files[0].id,'attachment');
- assert.equal(a2.conflicts,0);
- a.next.notes[0].body='edit on device A';
- const both=await sync.merge(a.next,b2.payload,a.base);
- assert.equal(both.conflicts,1);assert.equal(both.payload.notes.length,2);
- const again=await sync.merge(both.next,both.payload,both.base);assert.equal(again.conflicts,0);assert.equal(again.payload.notes.length,2);
- const secure=await sync.merge({notes:[],tags:[],excluded:['abc']},b2.payload);
- assert.equal(secure.payload.notes.length,0);
- const trash=await sync.merge(b2.next,secure.payload,b2.base);
- assert.equal(trash.next.notes[0].status,'trash');
- await assert.rejects(sync.merge(a.next,{...empty,notes:[{...record,id:'not an id!'}]}));
- console.log('PASS search, memory, extracted tasks, agenda & conflicts, encryption and tamper rejection, two-device sync, separation, deletion and validation');
+ console.log('PASS local search, memory, tasks, agenda, vault encryption and tamper rejection');
 }

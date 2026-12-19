@@ -166,7 +166,7 @@ function drawer(show=false){
  $('main').inert=show;$('.fab').inert=show;
  if(show){closePopup();document.activeElement?.blur();$('.close-side').focus({preventScroll:true})}
 }
-function navigate(id){if(isStage(id))lastStage=id;page=id;query.value='';drawer();render();window.scrollTo(0,0)}
+function navigate(id){if(isStage(id))lastStage=id;page=id;query.value='';drawer();render();if(!matchMedia('(prefers-reduced-motion: reduce)').matches){board.animate?.([{opacity:.4,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:210,easing:'ease-out'})}window.scrollTo(0,0)}
 function applyNote(n,action){
  if(!n)return;
  if(action==='remove')return ask('حذف نهائي','الملاحظة هتتمسح من الجهاز ومش هتقدر تسترجعها.','حذف نهائي',()=>{dropNotes([n]);removeFiles(n);db.notes=db.notes.filter(x=>x.id!==n.id);save();render();toast('تم الحذف النهائي')});
@@ -221,7 +221,7 @@ function more(anchor,n,inEditor=false){
   if(inEditor)html+=row('quiet','leaf','وضع الهدوء');
   if(n.status==='active'&&meaningful(n))html+=row('desk','relation','روابط الملاحظة','references')+row('desk','templates',n.asTemplate?'إزالة من القوالب':'استخدام كقالب','templateFlag');
   html+=row('desk','rewind','آلة الزمن','history')+row('desk','memory','الذاكرة الذكية','memory');
-  if(n.status==='active'&&meaningful(n))html+=row('desk','lock','نقل للخزنة','vault')+row('desk','plug','ربط الخدمات','links');
+  if(n.status==='active'&&meaningful(n))html+=row('desk','lock','نقل للخزنة','vault')+row('desk','note','ملفات الملاحظات','files');
   if(!inEditor){
    html+=row('open','pen','تعديل');
    if(n.status==='active')html+=row('pin','pin',n.pin?'إلغاء التثبيت':'تثبيت');
@@ -272,7 +272,7 @@ function settings(){
  ${db.notes.some(n=>n.sample&&n.status!=="trash")?row('clearExamples','trash','نقل الأمثلة للسلة','',false,'danger'):''}
  <hr>${row('install','plus','إضافة للشاشة الرئيسية')}
  ${row('desk','lock','الخصوصية والصلاحيات','privacy')}${row('lab','plug','خيارات المطورين')}
- <p class="small">NOTA AI · إصدار ١٤ · مجانية من غير إعلانات</p><div class="a-backbar"><button class="secondary" data-action="closePanel">رجوع</button></div>`);
+ <p class="small">NOTA AI · إصدار ١٥ · مجانية من غير إعلانات</p><div class="a-backbar"><button class="secondary" data-action="closePanel">رجوع</button></div>`);
 }
 function download(name,data,mime){
  const url=URL.createObjectURL(new Blob([data],{type:mime}));
@@ -569,7 +569,7 @@ document.addEventListener('click',e=>{
  if(a==='desk'){if(panel.open)closePanel();return desk.show(v,editor.open?edit:n)}
  if(a==='assistant'||a==='textTools'||a==='reflect')return notaAssistant.open(a);
  if(a==='goalChat'){openEditor();return notaAssistant.open('reflect')}
- if(a==='google'||a==='schedule'||a==='clock')return notaServices.open(a,editor.open?edit:n);
+ if(a==='schedule'||a==='clock')return notaServices.open(a,editor.open?edit:n);
  if(a==='stageMenu'||a==='stageSelect'||a==='stageNext'||a==='moreTags'||a==='newGoal')return goalAction(a,v,el,editor.open?edit:n);
  if(a==='tagAdd')return editTag();
  if(panel.open){

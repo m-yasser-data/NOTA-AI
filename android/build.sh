@@ -22,6 +22,6 @@ if [[ -z "${NOTA_STORE:-}" ]];then
  keytool -genkeypair -keystore "$NOTA_STORE" -alias nota -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=NOTA AI Preview" -storepass:env NOTA_PASS
  fi
 fi
-apksigner sign --ks "$NOTA_STORE" --ks-pass env:NOTA_PASS --v4-signing-enabled false --out NOTA-AI-14.apk build/aligned.apk
-apksigner verify --verbose --print-certs NOTA-AI-14.apk
-zipalign -c 4 NOTA-AI-14.apk
+apksigner sign --ks "$NOTA_STORE" --ks-pass env:NOTA_PASS --v4-signing-enabled false --out NOTA-AI-15.apk build/aligned.apk
+apksigner verify --verbose --print-certs NOTA-AI-15.apk
+zipalign -c 4 NOTA-AI-15.apk

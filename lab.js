@@ -24,7 +24,7 @@
    (agent?tile(()=>compose(true),'تشغيل '+agent.name,agent.host,'spark','yellow')+button(()=>{agent=null;home()},'إزالة الوكيل','','a-link'):'')+
    tile(config,'إضافة وكيلك الشخصي','تعليماتك مع مساعد نوتة أو خدمة Chat Completions','spark','lilac')+
    tile(()=>setup(),'ربط خادم MCP','استكشف الأدوات وحدّد المدخلات قبل التنفيذ','plug','sky')+
-   tile(security,'أمان المفاتيح وسجل الجلسة','قفل يدوي أو تلقائي بعد ١٠ دقائق خمول','lock','peach'),'links')
+   tile(security,'أمان المفاتيح وسجل الجلسة','قفل يدوي أو تلقائي بعد ١٠ دقائق خمول','lock','peach'),'tools')
  }
  on('lab',home);
  function security(){

@@ -55,7 +55,7 @@ desk.on('media',()=>{
  }
  function home(){
   release();
-  frame('media',tip('الصور والتسجيلات بتتحفظ في المتصفح ده بس. المزامنة والنسخة النصّية مش بتشملهم. نزّل الملفات المهمة قبل تغيير الجهاز.')+
+  frame('media',tip('الصور والتسجيلات بتتحفظ في المتصفح ده بس. النسخة النصّية مش بتشملهم. نزّل الملفات المهمة قبل تغيير الجهاز.')+
    button(record,'سجّل صوت','plus','primary a-wide')+button(()=>drawPad(),'رسمة جديدة','pen','secondary a-wide')+
    '<label class="d-file">اختار صورة أو تسجيل<input type="file" id="pickMedia" accept="image/png,image/jpeg,image/webp,image/gif,audio/*"></label>'+
    (note.files||[]).map(f=>tile(()=>view(f),f.name,'عرض أو تنزيل','clip','sky')).join(''),'');

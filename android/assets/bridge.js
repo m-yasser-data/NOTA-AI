@@ -31,7 +31,7 @@ const bridge=(()=>{
    const data=parse(text,at('bFile').files?.[0]?.name.replace(/\.[^.]+$/,'')||'ملاحظة مستوردة');
    desk.close();if(editor.open)finish();navigate('all');openEditor();Object.assign(edit,data);restoreFields();commit()
   }
-  frame('links',`<label>اختار ملاحظة
+  frame('files',`<label>اختار ملاحظة
    <select class="field" id="bItem"><option value="">الصق نص أو افتح ملف</option>
    ${items.map((x,i)=>`<option value="${i}">${esc(x.name.slice(0,85))}</option>`).join('')}</select></label>
    <label>نص Markdown<textarea class="field" id="bText" aria-label="نص Markdown" dir="auto" rows="6" maxlength="150000"></textarea></label>
